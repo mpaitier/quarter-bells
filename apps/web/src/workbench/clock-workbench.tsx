@@ -1,18 +1,21 @@
-import { GAME_CLOCKS, SECTION_COUNT } from "@quarter-bells/rules";
+import { GAME_CLOCKS, SECTION_COUNT, type CardId } from "@quarter-bells/rules";
 import { useId, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
+import { OtherHand } from "../cards/other-hand";
+import { OwnHand } from "../cards/own-hand";
 import { ClockFace } from "../clock/clock-face";
 import { sectionHour } from "../clock/clock-geometry";
 import { SAMPLE_PLACEMENTS } from "./sample-placements";
+import { SAMPLE_OTHER_SEATS, SAMPLE_OWN_SEAT } from "./sample-seats";
 import "./clock-workbench.css";
 
 const SECTION_INDEXES = Array.from({ length: SECTION_COUNT }, (_, i) => i);
 
 /**
- * Atelier provisoire (issue #35) : affiche une horloge du jeu au choix, pour
- * vérifier à l'œil son rendu. Il disparaîtra quand l'écran de jeu affichera
- * l'horloge de la partie.
+ * Atelier provisoire (issues #35 et #36) : affiche une horloge du jeu au
+ * choix et des mains d'exemple, pour vérifier à l'œil leur rendu. Il
+ * disparaîtra quand l'écran de jeu affichera la partie.
  */
 export function ClockWorkbench() {
   const intl = useIntl();
@@ -21,6 +24,7 @@ export function ClockWorkbench() {
   const [clockIndex, setClockIndex] = useState(0);
   const [startSection, setStartSection] = useState<number | undefined>();
   const [showCards, setShowCards] = useState(false);
+  const [selectedCardId, setSelectedCardId] = useState<CardId | undefined>();
 
   // Le sélecteur ne propose que des index de GAME_CLOCKS, et la liste n'est
   // jamais vide : la première horloge n'est qu'une valeur de repli pour le
@@ -86,10 +90,27 @@ export function ClockWorkbench() {
         </label>
       </form>
 
+      <div className="clock-workbench__others">
+        {SAMPLE_OTHER_SEATS.map((seat) => (
+          <OtherHand key={seat.player} seat={seat} />
+        ))}
+      </div>
+
       <ClockFace
         clock={clock}
         startSection={startSection ?? clock.defaultStartSection}
         placements={showCards ? SAMPLE_PLACEMENTS : []}
+      />
+
+      {/* Cliquer sur la carte sélectionnée la désélectionne. */}
+      <OwnHand
+        seat={SAMPLE_OWN_SEAT}
+        selectedCardId={selectedCardId}
+        onSelect={(cardId) => {
+          setSelectedCardId((current) =>
+            current === cardId ? undefined : cardId,
+          );
+        }}
       />
     </section>
   );

@@ -12,3 +12,15 @@
   align-items: center;
   gap: 0.5rem 1rem;
 }
+
+.clock-workbench__others {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+}
+
+/* L'atelier montre aussi les mains : l'horloge laisse de la place en
+   hauteur pour qu'elles tiennent sur l'écran. */
+.clock-workbench .clock-face {
+  width: min(100%, 55vh);
+}

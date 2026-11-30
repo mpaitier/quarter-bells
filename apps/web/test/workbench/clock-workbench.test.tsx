@@ -61,4 +61,19 @@ describe("ClockWorkbench", () => {
       within(section).getByRole("group", { name: "4 cartes posées" }),
     ).toBeInTheDocument();
   });
+
+  it("shows sample hands, with a card selected on click and released on a second click", () => {
+    renderWithTranslations(<ClockWorkbench />);
+    const card = screen.getByRole("button", { name: "Éternité 11" });
+
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("aria-pressed", "false");
+
+    expect(
+      screen.getByRole("region", { name: "Main de ben" }),
+    ).toBeInTheDocument();
+  });
 });

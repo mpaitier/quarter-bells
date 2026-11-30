@@ -43,7 +43,9 @@ export function CardArt({
     "card-art",
     `card-art--${family}`,
     `card-art--${side}`,
-    placedFaceDown ? "card-art--placed-face-down" : "",
+    // Le marquage ne concerne qu'un recto : une carte vue de dos est déjà
+    // cachée, et n'est pas celle du joueur.
+    placedFaceDown && side === "front" ? "card-art--placed-face-down" : "",
   ]
     .filter((name) => name !== "")
     .join(" ");

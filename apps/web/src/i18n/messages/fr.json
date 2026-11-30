@@ -29,5 +29,9 @@
   "workbench.clockOption": "Chapitre {chapter}, horloge {position}",
   "workbench.startSection": "Section de départ",
   "workbench.sampleCards": "Afficher des cartes d'exemple",
-  "card.label.inHand": "{family} {value}"
+  "card.label.inHand": "{family} {value}",
+  "hand.own.label": "Votre main",
+  "hand.own.reserve": "Votre réserve",
+  "hand.other.label": "Main de {player}",
+  "hand.other.reserve": "Réserve de {player}"
 }
