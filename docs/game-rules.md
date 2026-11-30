@@ -45,7 +45,7 @@ Le chapitre, le numéro d'horloge et les règles de l'horloge sont présentés �
 
 ### Choix de l'ordre de passage
 
-Au début de la partie uniquement, le groupe fixe l'ordre dans lequel les joueurs poseront leurs cartes. Chaque position est attribuée en désignant un joueur ou en laissant le hasard choisir. L'ordre reste le même pour toutes les épreuves de la partie.
+Au début de la partie uniquement, avant la première annonce, le groupe fixe l'ordre dans lequel les joueurs poseront leurs cartes ([ADR 0020](adr/0020-fixer-l-ordre-de-passage-avant-la-partie.md)). Chaque position est attribuée en désignant un joueur ou en laissant le hasard choisir. L'ordre reste le même pour toutes les épreuves de la partie.
 
 > **Choix de design.** Dans le jeu original, n'importe quel joueur peut poser la première carte, puis le tour passe au voisin de gauche. L'hésitation avant la première pose fait partie du jeu et transmet de l'information. Fixer l'ordre à l'avance supprime cette mécanique, mais évite d'avoir à gérer en ligne une course pour poser en premier.
 
