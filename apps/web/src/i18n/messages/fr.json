@@ -92,5 +92,13 @@
   "handoff.reveal": "Je suis {player}, afficher ma main",
   "local.testMode": "Mode test : tous les joueurs sur le même écran",
   "clock.sum.ascending": "Somme de la section : {value}, dans l'ordre croissant",
-  "clock.sum.descending": "Somme de la section : {value}, plus petite que la section précédente"
+  "clock.sum.descending": "Somme de la section : {value}, plus petite que la section précédente",
+  "failure.title": "Pourquoi l'horloge a échoué",
+  "failure.cards": "{family, select, instant {{count, plural, one {# carte Instant} other {# cartes Instant}}} eternity {{count, plural, one {# carte Éternité} other {# cartes Éternité}}} other {{count, plural, one {# carte} other {# cartes}}}}",
+  "failure.minCardCount": "Section de {hour} h : il faut au moins {required}, il y en a {found}.",
+  "failure.exactCardCount": "Section de {hour} h : il faut exactement {required}, il y en a {found}.",
+  "failure.ascendingOrder": "Section de {hour} h : elle vaut {value}, moins que la section de {previousHour} h qui vaut {previousValue}.",
+  "failure.maxSum": "Section de {hour} h : elle vaut {value}, plus que le maximum de {max}.",
+  "failure.sumInRange": "Section de {hour} h : elle vaut {value}, alors qu'elle doit valoir entre {min} et {max}.",
+  "failure.otherRule": "Section de {hour} h : règle non respectée ({rule})."
 }
