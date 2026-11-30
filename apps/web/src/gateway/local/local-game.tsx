@@ -1,0 +1,59 @@
+import type { GameSetup } from "@quarter-bells/game";
+import type { PlayerId } from "@quarter-bells/rules";
+import { useState, type ReactNode } from "react";
+
+import { GameGatewayProvider } from "../game-gateway-provider";
+import { useGatewayView } from "../use-game-gateway";
+import { createLocalGameSession } from "./local-game-session";
+
+interface LocalGameProps {
+  readonly setup: GameSetup;
+  /**
+   * L'écran de jeu, rendu pour le joueur affiché. Il ne sait pas qu'il joue
+   * en local : il ne voit que la passerelle de ce joueur.
+   */
+  readonly children: ReactNode;
+  /** Outils propres au mode local, rendus au-dessus de l'écran de jeu. */
+  readonly toolbar?: (controls: LocalControls) => ReactNode;
+}
+
+/** Ce que le mode local permet en plus de l'écran de jeu. */
+export interface LocalControls {
+  /** Tous les joueurs se déclarent prêts, chacun par sa passerelle. */
+  readonly everyoneReady: () => void;
+  /** La partie est en Discussion : everyoneReady a un effet. */
+  readonly inDiscussion: boolean;
+}
+
+/**
+ * Partie locale du J2 : tous les joueurs partagent l'écran (roadmap.md).
+ * L'écran montre la vue du joueur dont c'est le tour pendant la Pose, celle
+ * de l'hôte le reste du temps. Changer de joueur remonte l'écran de jeu :
+ * rien de la sélection d'un joueur ne passe au suivant.
+ */
+export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
+  // Une session par configuration : la créer dans un état initial, pas à
+  // chaque rendu.
+  const [session] = useState(() => createLocalGameSession(setup));
+  const hostView = useGatewayView(session.gatewayFor(setup.host));
+  const active: PlayerId =
+    hostView?.phase === "placement" ? hostView.trial.currentPlayer : setup.host;
+
+  const controls: LocalControls = {
+    inDiscussion: hostView?.phase === "discussion",
+    everyoneReady: () => {
+      for (const player of setup.turnOrder) {
+        session.gatewayFor(player).send({ type: "setReady", ready: true });
+      }
+    },
+  };
+
+  return (
+    <>
+      {toolbar?.(controls)}
+      <GameGatewayProvider key={active} gateway={session.gatewayFor(active)}>
+        {children}
+      </GameGatewayProvider>
+    </>
+  );
+}

@@ -13,12 +13,14 @@ import {
   rulePosition,
   sectionCenterAngle,
   sectionHour,
+  sectionWedgePath,
   separatorAngles,
 } from "./clock-geometry";
 import { CARD_WIDTH } from "../cards/card-art";
 import { PlacedCardIcon } from "./placed-card-icon";
 import { RULE_ICON_WIDTH, RuleIcon } from "./rule-icon";
 import { describeClockRules, describeSectionRule } from "./rule-text";
+import { clockRuleKey, sectionRuleKey } from "./rule-keys";
 import "./clock-face.css";
 
 /** Écart entre deux icônes de la rangée des règles de l'horloge. */
@@ -42,7 +44,20 @@ interface ClockFaceProps {
   readonly startSection: number;
   /** Cartes posées, dans l'ordre de pose. Vide avant la Pose. */
   readonly placements: readonly PlacedCard[];
+  /**
+   * Choix d'une section pour poser la carte sélectionnée. Sans gestionnaire,
+   * l'horloge n'est qu'affichée ; avec, chaque section devient un bouton,
+   * au clic comme au clavier (Tab, puis Entrée ou Espace).
+   */
+  readonly onSelectSection?: (sectionIndex: number) => void;
+  /** Sections signalées interdites pour la carte sélectionnée (F-JEU-08). */
+  readonly forbiddenSections?: ReadonlySet<number>;
+  /** Règles mises en avant après un refus (clés de rule-keys.ts). */
+  readonly highlightedRules?: ReadonlySet<string>;
 }
+
+const NO_SECTIONS: ReadonlySet<number> = new Set();
+const NO_RULES: ReadonlySet<string> = new Set();
 
 /**
  * Une horloge : cadran, aiguille, règles de chaque section, règles de
@@ -56,7 +71,14 @@ interface ClockFaceProps {
  * la place disponible. Chaque section est un groupe nommé pour les lecteurs
  * d'écran, qui parcourent les sections dans l'ordre de leur index.
  */
-export function ClockFace({ clock, startSection, placements }: ClockFaceProps) {
+export function ClockFace({
+  clock,
+  startSection,
+  placements,
+  onSelectSection,
+  forbiddenSections = NO_SECTIONS,
+  highlightedRules = NO_RULES,
+}: ClockFaceProps) {
   const intl = useIntl();
   const clockRules = describeClockRules(intl, clock.noMaxSum, clock.clockRules);
   const viewBox = `0 0 ${String(VIEWBOX_SIZE)} ${String(VIEWBOX_SIZE)}`;
@@ -131,6 +153,9 @@ export function ClockFace({ clock, startSection, placements }: ClockFaceProps) {
                   rule={rule}
                   x={at.x}
                   y={at.y}
+                  highlighted={highlightedRules.has(
+                    sectionRuleKey(section.index, position),
+                  )}
                 />
               );
             })}
@@ -152,6 +177,22 @@ export function ClockFace({ clock, startSection, placements }: ClockFaceProps) {
                 />
               ))}
             </g>
+            {onSelectSection === undefined ? null : (
+              <SectionTarget
+                sectionIndex={section.index}
+                label={intl.formatMessage(
+                  {
+                    id: forbiddenSections.has(section.index)
+                      ? "clock.section.placeForbidden"
+                      : "clock.section.place",
+                  },
+                  { hour },
+                )}
+                rules={rules.map((rule) => rule.description)}
+                forbidden={forbiddenSections.has(section.index)}
+                onSelect={onSelectSection}
+              />
+            )}
           </g>
         );
       })}
@@ -168,10 +209,61 @@ export function ClockFace({ clock, startSection, placements }: ClockFaceProps) {
               rule={rule}
               x={CLOCK_RULES_ORIGIN.x + position * CLOCK_RULE_STEP}
               y={CLOCK_RULES_ORIGIN.y}
+              highlighted={highlightedRules.has(
+                // Le plafond levé passe avant les règles centrales.
+                clockRuleKey(position - (clock.noMaxSum ? 1 : 0)),
+              )}
             />
           ))}
         </g>
       )}
     </svg>
+  );
+}
+
+interface SectionTargetProps {
+  readonly sectionIndex: number;
+  readonly label: string;
+  /** Phrases des règles de la section, rappelées au survol. */
+  readonly rules: readonly string[];
+  readonly forbidden: boolean;
+  readonly onSelect: (sectionIndex: number) => void;
+}
+
+/**
+ * Zone cliquable d'une section pendant la Pose : tout le secteur du cadran.
+ * Elle passe au-dessus des icônes, dont elle reprend les phrases dans son
+ * texte au survol pour que le joueur garde les règles sous les yeux.
+ */
+function SectionTarget({
+  sectionIndex,
+  label,
+  rules,
+  forbidden,
+  onSelect,
+}: SectionTargetProps) {
+  const className = forbidden
+    ? "clock-face__target clock-face__target--forbidden"
+    : "clock-face__target";
+  return (
+    <path
+      className={className}
+      d={sectionWedgePath(sectionIndex)}
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      onClick={() => {
+        onSelect(sectionIndex);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          // Espace ferait défiler la page.
+          event.preventDefault();
+          onSelect(sectionIndex);
+        }
+      }}
+    >
+      <title>{[label, ...rules].join("\n")}</title>
+    </path>
   );
 }

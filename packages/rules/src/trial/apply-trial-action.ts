@@ -27,6 +27,13 @@ export interface PlaceCardAction {
   readonly sectionIndex: number;
   /** Face visible : dépense une bougie. */
   readonly faceUp: boolean;
+  /**
+   * Le joueur a désactivé le guidage des poses (ADR 0019) : les bornes
+   * hautes connues ne refusent plus sa pose. Les contraintes de pose
+   * (firstPlacements), qui sont des règles de l'horloge, s'appliquent
+   * toujours. Absent : bornes vérifiées.
+   */
+  readonly ignoreKnownBounds?: boolean;
 }
 
 /**
@@ -112,6 +119,7 @@ function placeCard(trial: Trial, action: PlaceCardAction): TrialResult {
     seat.hand,
     card,
     action.sectionIndex,
+    { ignoreKnownBounds: action.ignoreKnownBounds === true },
   );
   if (!option.permitted) {
     return reject({ reason: "ruleViolation", violations: option.violations });

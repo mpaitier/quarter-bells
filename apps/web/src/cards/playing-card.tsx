@@ -12,6 +12,8 @@ interface PlayingCardProps {
   readonly label: string;
   /** Carte sélectionnée : surélevée, et annoncée comme enfoncée. */
   readonly selected?: boolean;
+  /** Carte qui brille : elle a une pose permise, après un refus (F-JEU-20). */
+  readonly glowing?: boolean;
   /**
    * Sélection de la carte. Sans gestionnaire, la carte n'est qu'une image :
    * rien ne se passe au clic, et elle n'entre pas dans l'ordre de tabulation.
@@ -30,6 +32,7 @@ export function PlayingCard({
   value,
   label,
   selected = false,
+  glowing = false,
   onSelect,
 }: PlayingCardProps) {
   const art = (
@@ -51,9 +54,13 @@ export function PlayingCard({
     );
   }
 
-  const className = selected
-    ? "playing-card playing-card--selected"
-    : "playing-card";
+  const className = [
+    "playing-card",
+    selected ? "playing-card--selected" : "",
+    glowing ? "playing-card--glowing" : "",
+  ]
+    .filter((name) => name !== "")
+    .join(" ");
   return (
     <button
       type="button"

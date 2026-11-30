@@ -232,7 +232,7 @@ export default defineConfig([
 
   // L'adaptateur local fait tourner le moteur de partie : c'est son rôle.
   {
-    files: ["apps/web/src/gateway/local/**/*.ts"],
+    files: ["apps/web/src/gateway/local/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

@@ -168,3 +168,20 @@ button.playing-card:focus-visible {
 .hand__cards--reserve .playing-card {
   width: clamp(2.5rem, 4vw, 4rem);
 }
+
+/* Carte qui a une pose permise, après un refus (F-JEU-20). */
+.playing-card--glowing {
+  filter: drop-shadow(0 0 6px var(--color-laiton))
+    drop-shadow(0 0 2px var(--color-laiton));
+}
+
+/* Main du joueur dont c'est le tour (F-JEU-07). */
+.hand--active .hand__title {
+  color: var(--color-laiton);
+}
+
+.hand--active .hand__cards {
+  outline: 2px solid var(--color-laiton);
+  outline-offset: 4px;
+  border-radius: 6px;
+}

@@ -9,6 +9,7 @@ import {
   pointAt,
   rowOffset,
   rulePosition,
+  sectionWedgePath,
   sectionCenterAngle,
   sectionHour,
   separatorAngles,
@@ -87,5 +88,13 @@ describe("clock geometry", () => {
     [5, 10],
   ])("names section %i after %i o'clock", (index, hour) => {
     expect(sectionHour(index)).toBe(hour);
+  });
+
+  it("draws the wedge of a section from the center to the rim", () => {
+    const start = pointAt(-30, 34);
+    const end = pointAt(30, 34);
+    expect(sectionWedgePath(0)).toBe(
+      `M 60 60 L ${String(start.x)} ${String(start.y)} A 34 34 0 0 1 ${String(end.x)} ${String(end.y)} Z`,
+    );
   });
 });

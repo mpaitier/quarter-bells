@@ -38,19 +38,20 @@ const firstPlacementHere: SectionRule = {
 
 describe("evaluatePlacement", () => {
   // Horloge chargée des conditions qui ne se jugent qu'à la Résolution :
-  // nombres de cartes, ordre croissant, et le minimum de sumInRange.
+  // minimum de cartes, ordre croissant, minimum de sumInRange, et un nombre
+  // exact pas encore atteint.
   const resolutionOnly = clockWith(
     {
       0: [{ kind: "minCardCount", params: { min: 3 } }],
-      1: [{ kind: "exactCardCount", params: { count: 0 } }],
+      1: [{ kind: "exactCardCount", params: { count: 2 } }],
       2: [{ kind: "sumInRange", params: { min: 20, max: 22 } }],
     },
     [{ kind: "ascendingOrder", params: {} }],
   );
 
   // Chaque section est essayée sur une horloge vide : la pose est acceptée
-  // partout, même là où une condition serait déjà enfreinte (une carte sur
-  // une section qui doit rester vide, une section à 1 alors que l'ordre
+  // partout, même là où une condition n'est pas encore remplie (une section
+  // à 1 carte qui en demande 2 ou 3, une valeur de 1 alors que l'ordre
   // croissant et le minimum de 20 ne sont pas encore atteints).
   it.each([0, 1, 2, 3, 4, 5])(
     "ignores resolution-only conditions when placing on section %i",
@@ -235,9 +236,9 @@ describe("isKnownBoundViolation", () => {
         kind: "exactCardCount",
         params: { count: 2 },
         section: 3,
-        cardCount: 1,
+        cardCount: 3,
       },
-      false,
+      true,
     ],
     [
       {

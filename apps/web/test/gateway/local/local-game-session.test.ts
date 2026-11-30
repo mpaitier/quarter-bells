@@ -198,6 +198,7 @@ describe("createLocalGameSession", () => {
         cardId: option.cardId,
         sectionIndex: option.sectionIndex,
         faceUp: false,
+        guided: true,
       });
       await flushDeliveries();
       view = gateways.ana.getView();

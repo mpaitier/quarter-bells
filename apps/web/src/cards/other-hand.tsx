@@ -7,6 +7,8 @@ import { PlayingCard } from "./playing-card";
 
 interface OtherHandProps {
   readonly seat: OtherSeat;
+  /** C'est à ce joueur de poser : sa main est mise en évidence (F-JEU-07). */
+  readonly active?: boolean;
 }
 
 /**
@@ -16,14 +18,17 @@ interface OtherHandProps {
  * Les cartes n'ont pas d'identifiant dans la vue : elles se repèrent par leur
  * position, qui ne change qu'en fin de liste quand le joueur en pose une.
  */
-export function OtherHand({ seat }: OtherHandProps) {
+export function OtherHand({ seat, active = false }: OtherHandProps) {
   const intl = useIntl();
   const titleId = useId();
   return (
-    <section className="hand hand--other" aria-labelledby={titleId}>
+    <section
+      className={active ? "hand hand--other hand--active" : "hand hand--other"}
+      aria-labelledby={titleId}
+    >
       <h2 id={titleId} className="hand__title">
         {intl.formatMessage(
-          { id: "hand.other.label" },
+          { id: active ? "hand.other.activeLabel" : "hand.other.label" },
           { player: seat.player },
         )}
       </h2>

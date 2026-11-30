@@ -1,0 +1,31 @@
+{
+  "description": "exactCardCount avec un nombre de 0 refuse pendant la Pose la première carte de la famille visée, posée face cachée ou non",
+  "rule": {
+    "kind": "exactCardCount",
+    "params": {
+      "count": 0,
+      "family": "eternity"
+    }
+  },
+  "section": 1,
+  "placements": [],
+  "candidate": {
+    "sectionIndex": 1,
+    "card": {
+      "family": "eternity",
+      "value": 2
+    },
+    "faceUp": false
+  },
+  "expected": [
+    {
+      "kind": "exactCardCount",
+      "params": {
+        "count": 0,
+        "family": "eternity"
+      },
+      "section": 1,
+      "cardCount": 1
+    }
+  ]
+}

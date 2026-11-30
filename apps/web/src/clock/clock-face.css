@@ -59,3 +59,58 @@
 .rule-icon .family-glyph--eternity path {
   stroke: var(--color-creme);
 }
+
+/* Pose (issue #37). Zone cliquable d'une section : invisible au repos, elle
+   s'éclaire au survol et au focus. */
+.clock-face__target {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.clock-face__target:hover,
+.clock-face__target:focus-visible {
+  fill: color-mix(in srgb, var(--color-laiton) 22%, transparent);
+  stroke: var(--color-laiton);
+  stroke-width: 0.8;
+}
+
+/* Section interdite pour la carte choisie : lueur rouge (F-JEU-08). Le
+   contour en pointillé double la couleur, pour qui ne distingue pas le
+   rouge (NF-ACC-01) ; les lecteurs d'écran l'entendent dans le nom de la
+   section. */
+.clock-face__target--forbidden {
+  fill: color-mix(in srgb, #c0392b 28%, transparent);
+  stroke: #e74c3c;
+  stroke-width: 0.9;
+  stroke-dasharray: 1.6 1;
+  filter: drop-shadow(0 0 1.2px #e74c3c);
+}
+
+.clock-face__target--forbidden:hover,
+.clock-face__target--forbidden:focus-visible {
+  fill: color-mix(in srgb, #c0392b 40%, transparent);
+  stroke: #e74c3c;
+}
+
+/* Règle mise en avant après un refus (F-JEU-20) : l'icône grossit et
+   s'entoure de rouge. */
+.rule-icon__body {
+  transition: transform 160ms ease-out;
+}
+
+.rule-icon--highlighted .rule-icon__body {
+  transform: scale(1.4);
+}
+
+.rule-icon--highlighted .rule-icon__frame {
+  stroke: #e74c3c;
+  stroke-width: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rule-icon__body {
+    transition: none;
+  }
+}

@@ -104,3 +104,20 @@ export function sectionHour(index: number): number {
   const hour = (index * 12) / SECTION_COUNT;
   return hour === 0 ? 12 : hour;
 }
+
+/**
+ * Tracé SVG du secteur de la section `index` : du centre jusqu'au bord du
+ * cadran, entre ses deux séparations. Sert de zone cliquable pendant la Pose.
+ */
+export function sectionWedgePath(index: number): string {
+  const center = sectionCenterAngle(index);
+  const start = pointAt(center - SECTION_SPAN / 2, DIAL_RADIUS);
+  const end = pointAt(center + SECTION_SPAN / 2, DIAL_RADIUS);
+  return [
+    `M ${String(CENTER.x)} ${String(CENTER.y)}`,
+    `L ${String(start.x)} ${String(start.y)}`,
+    // Petit arc (60°), dans le sens horaire.
+    `A ${String(DIAL_RADIUS)} ${String(DIAL_RADIUS)} 0 0 1 ${String(end.x)} ${String(end.y)}`,
+    "Z",
+  ].join(" ");
+}

@@ -10,6 +10,8 @@ interface RuleIconProps {
   /** Centre de l'icône. */
   readonly x: number;
   readonly y: number;
+  /** Règle mise en avant après un refus (F-JEU-20). */
+  readonly highlighted?: boolean;
 }
 
 /**
@@ -20,8 +22,8 @@ interface RuleIconProps {
  * à la main remplacera le cadre provisoire, avec une <image> par type de
  * règle : rien d'autre ne change.
  */
-export function RuleIcon({ rule, x, y }: RuleIconProps) {
-  const className = `rule-icon rule-icon--${rule.kind}`;
+export function RuleIcon({ rule, x, y, highlighted = false }: RuleIconProps) {
+  const className = `rule-icon rule-icon--${rule.kind}${highlighted ? " rule-icon--highlighted" : ""}`;
   const transform = `translate(${String(x)} ${String(y)})`;
   return (
     <g
@@ -31,31 +33,35 @@ export function RuleIcon({ rule, x, y }: RuleIconProps) {
       aria-label={rule.description}
     >
       <title>{rule.description}</title>
-      <rect
-        className="rule-icon__frame"
-        x={-RULE_ICON_WIDTH / 2}
-        y={-RULE_ICON_HEIGHT / 2}
-        width={RULE_ICON_WIDTH}
-        height={RULE_ICON_HEIGHT}
-        rx={1.5}
-      />
-      {/* Avec une famille, l'étiquette laisse la place à son symbole, à
-          l'intérieur du cadre pour ne pas déborder sur l'icône voisine. */}
-      <text
-        className="rule-icon__label"
-        x={rule.family === undefined ? 0 : -1.6}
-        dominantBaseline="central"
-      >
-        {rule.label}
-      </text>
-      {rule.family === undefined ? null : (
-        <FamilyGlyph
-          family={rule.family}
-          x={RULE_ICON_WIDTH / 2 - 2}
-          y={0}
-          size={3.2}
+      {/* Groupe intérieur : c'est lui qui grossit quand la règle est mise en
+          avant, autour du centre de l'icône. */}
+      <g className="rule-icon__body">
+        <rect
+          className="rule-icon__frame"
+          x={-RULE_ICON_WIDTH / 2}
+          y={-RULE_ICON_HEIGHT / 2}
+          width={RULE_ICON_WIDTH}
+          height={RULE_ICON_HEIGHT}
+          rx={1.5}
         />
-      )}
+        {/* Avec une famille, l'étiquette laisse la place à son symbole, à
+          l'intérieur du cadre pour ne pas déborder sur l'icône voisine. */}
+        <text
+          className="rule-icon__label"
+          x={rule.family === undefined ? 0 : -1.6}
+          dominantBaseline="central"
+        >
+          {rule.label}
+        </text>
+        {rule.family === undefined ? null : (
+          <FamilyGlyph
+            family={rule.family}
+            x={RULE_ICON_WIDTH / 2 - 2}
+            y={0}
+            size={3.2}
+          />
+        )}
+      </g>
     </g>
   );
 }

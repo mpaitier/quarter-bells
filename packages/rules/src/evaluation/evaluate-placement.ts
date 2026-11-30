@@ -2,6 +2,7 @@ import type { Clock, ClockRule, SectionRule } from "../clocks/clock.js";
 import { isSectionIndex } from "../clocks/section.js";
 import { GENERAL_MAX_SUM } from "../general-rules/evaluate-general-rules.js";
 import type { Placement, PublicPlacement } from "../placements/placement.js";
+import { checkExactCardCountAtPlacement } from "../rule-checks/exact-card-count.js";
 import { checkFirstPlacements } from "../rule-checks/first-placements.js";
 import { checkMaxSumAtPlacement } from "../rule-checks/max-sum.js";
 import { checkSumInRangeAtPlacement } from "../rule-checks/sum-in-range.js";
@@ -16,9 +17,10 @@ import {
  *
  * Applique les contraintes de pose de toutes les sections et de l'horloge,
  * et les bornes hautes connues (F-JEU-21) : plafond général de 24 (sauf
- * noMaxSum), règles maxSum et maximum de sumInRange, quand toutes les cartes
- * de la section visée sont face visible. Le reste des conditions de réussite
- * se juge à la Résolution, une fois toutes les cartes posées.
+ * noMaxSum), règles maxSum et maximum de sumInRange quand toutes les cartes
+ * de la section visée sont face visible, et nombre de cartes d'exactCardCount,
+ * toujours public (ADR 0018). Le reste des conditions de réussite se juge à
+ * la Résolution, une fois toutes les cartes posées.
  *
  * Ne vérifie ni que c'est le tour du joueur, ni qu'il possède la carte, ni
  * qu'il reste des poses à faire : c'est le rôle de l'épreuve, qui appelle
@@ -122,10 +124,21 @@ function sectionRuleAtPlacement(
         checkSumInRangeAtPlacement(section, placements, candidate, rule.params),
       );
 
-    // Conditions de réussite seulement : un nombre de cartes ne se juge
-    // qu'une fois toutes les cartes posées.
-    case "minCardCount":
+    // Borne haute connue sur le nombre de cartes, toujours public : une
+    // carte de trop ne pourra jamais être retirée (ADR 0018).
     case "exactCardCount":
+      return listOf(
+        checkExactCardCountAtPlacement(
+          section,
+          placements,
+          candidate,
+          rule.params,
+        ),
+      );
+
+    // Condition de réussite seulement : un minimum peut encore être atteint
+    // par les poses suivantes.
+    case "minCardCount":
       return [];
   }
 }
@@ -171,10 +184,11 @@ function clockRuleAtPlacement(
  */
 export function isKnownBoundViolation(violation: Violation): boolean {
   switch (violation.kind) {
-    // Pendant la Pose, ces deux règles ne refusent que sur une borne haute
+    // Pendant la Pose, ces règles ne refusent que sur une borne haute
     // connue : leurs autres conditions attendent la Résolution.
     case "maxSum":
     case "sumInRange":
+    case "exactCardCount":
       return true;
 
     // Contrainte de pose stricte.
@@ -184,7 +198,6 @@ export function isKnownBoundViolation(violation: Violation): boolean {
     // Jamais renvoyées pendant la Pose : conditions de Résolution seulement.
     case "minCardCount":
     case "ascendingOrder":
-    case "exactCardCount":
       return false;
   }
 }

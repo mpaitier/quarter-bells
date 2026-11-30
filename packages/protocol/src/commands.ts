@@ -25,6 +25,13 @@ export interface PlaceCardCommand {
   readonly cardId: CardId;
   readonly sectionIndex: number;
   readonly faceUp: boolean;
+  /**
+   * Guidage des poses du joueur (ADR 0019). Désactivé, les bornes hautes
+   * connues ne refusent plus la pose ; les contraintes de pose de l'horloge
+   * s'appliquent toujours. Obligatoire : l'écran doit toujours dire quel
+   * réglage il applique.
+   */
+  readonly guided: boolean;
 }
 
 /** Une décision de l'hôte après une épreuve. */
@@ -68,6 +75,7 @@ export function toGameAction(
         cardId: command.cardId,
         sectionIndex: command.sectionIndex,
         faceUp: command.faceUp,
+        ...(command.guided ? {} : { ignoreKnownBounds: true }),
       };
     case "continue":
     case "retry":

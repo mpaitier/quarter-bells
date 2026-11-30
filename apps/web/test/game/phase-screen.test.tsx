@@ -1,0 +1,129 @@
+import type { PlayerView } from "@quarter-bells/protocol";
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { PhaseScreen } from "../../src/game/phase-screen";
+import { GameGatewayProvider } from "../../src/gateway/game-gateway-provider";
+import { createFakeGateway, type FakeGateway } from "../gateway/support";
+import { renderWithTranslations } from "../render-with-translations";
+import { createGame, type Game } from "@quarter-bells/game";
+
+import {
+  clockWithRules,
+  placementGame,
+  play,
+  resolvedViewOf,
+  setupFor,
+  viewOf,
+} from "./views";
+
+const SETUP = setupFor(clockWithRules());
+
+function renderPhase(
+  view: Exclude<PlayerView, { readonly phase: "placement" }>,
+): FakeGateway {
+  const gateway = createFakeGateway(view);
+  renderWithTranslations(
+    <GameGatewayProvider gateway={gateway}>
+      <PhaseScreen view={view} />
+    </GameGatewayProvider>,
+  );
+  return gateway;
+}
+
+/** Une épreuve jouée jusqu'au bout, toujours sur la section 0. */
+function resolvedGame(): Game {
+  let game = placementGame(SETUP);
+  while (game.phase === "placement") {
+    const player =
+      game.setup.turnOrder[
+        game.trial.placements.length % game.setup.turnOrder.length
+      ] ?? "";
+    const seat = game.trial.seats.find((s) => s.player === player);
+    const card = seat?.hand[0];
+    if (card === undefined) {
+      throw new Error("No card");
+    }
+    game = play(game, {
+      type: "placeCard",
+      player,
+      cardId: card.id,
+      sectionIndex: 0,
+      faceUp: false,
+    });
+  }
+  return game;
+}
+
+describe("PhaseScreen", () => {
+  it("lets the host end the announcement", () => {
+    const gateway = renderPhase(viewOf(createGame(SETUP), "ana", "announcing"));
+    expect(
+      screen.getByRole("heading", { name: "Annonce de l'horloge 1 sur 1" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Passer à la discussion" }),
+    );
+
+    expect(gateway.send).toHaveBeenCalledWith({ type: "endAnnouncement" });
+  });
+
+  it("gives no host action to the other players", () => {
+    renderPhase(viewOf(createGame(SETUP), "ben", "announcing"));
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("lets a player declare themselves ready, then not ready", () => {
+    const discussion = play(createGame(SETUP), {
+      type: "endAnnouncement",
+      player: "ana",
+    });
+    const gateway = renderPhase(viewOf(discussion, "ben", "discussion"));
+    expect(screen.getByText("0 sur 2 prêts")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Je suis prêt" }));
+    expect(gateway.send).toHaveBeenCalledWith({
+      type: "setReady",
+      ready: true,
+    });
+
+    const ready = play(discussion, {
+      type: "setReady",
+      player: "ben",
+      ready: true,
+    });
+    renderPhase(viewOf(ready, "ben", "discussion"));
+    const buttons = screen.getAllByRole("button", { name: "Je suis prêt" });
+    expect(buttons.at(-1)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows the revealed cards and lets the host retry a failed clock", () => {
+    const view = resolvedViewOf(resolvedGame(), "ana");
+    const gateway = renderPhase({ ...view, phase: "failed" });
+
+    expect(screen.getAllByRole("img", { name: /face visible$/ })).toHaveLength(
+      12,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Retenter l'horloge" }));
+    expect(gateway.send).toHaveBeenCalledWith({ type: "retry" });
+  });
+
+  it("lets the host go on after a success", () => {
+    const view = resolvedViewOf(resolvedGame(), "ana");
+    const gateway = renderPhase({ ...view, phase: "succeeded" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Horloge suivante" }));
+    expect(gateway.send).toHaveBeenCalledWith({ type: "continue" });
+  });
+
+  it("titles the end of the game", () => {
+    const view = viewOf(createGame(SETUP), "ana", "announcing");
+    renderPhase({ ...view, phase: "completed" });
+    expect(
+      screen.getByRole("heading", {
+        name: "Partie terminée : toutes les horloges sont réussies",
+      }),
+    ).toBeInTheDocument();
+  });
+});
