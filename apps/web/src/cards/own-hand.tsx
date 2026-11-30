@@ -9,6 +9,8 @@ interface OwnHandProps {
   readonly seat: OwnSeat;
   /** Carte sélectionnée, surélevée. */
   readonly selectedCardId?: CardId | undefined;
+  /** Cartes qui brillent : celles qui ont une pose permise, après un refus. */
+  readonly glowingCardIds?: ReadonlySet<CardId>;
   /**
    * Sélection d'une carte de la main. Sans gestionnaire (pas son tour, par
    * exemple), les cartes ne sont que des images.
@@ -23,7 +25,12 @@ interface OwnHandProps {
  * Le composant ne reçoit que des données de la vue du joueur ; c'est l'écran
  * de jeu qui décide de ce que fait une sélection.
  */
-export function OwnHand({ seat, selectedCardId, onSelect }: OwnHandProps) {
+export function OwnHand({
+  seat,
+  selectedCardId,
+  glowingCardIds,
+  onSelect,
+}: OwnHandProps) {
   const intl = useIntl();
   return (
     <section
@@ -38,6 +45,7 @@ export function OwnHand({ seat, selectedCardId, onSelect }: OwnHandProps) {
               value={card.value}
               label={describeHandCard(intl, card.family, card.value)}
               selected={card.id === selectedCardId}
+              glowing={glowingCardIds?.has(card.id) ?? false}
               {...(onSelect === undefined
                 ? {}
                 : {

@@ -1,0 +1,108 @@
+/* Écran de jeu (issue #37). Il tient dans la hauteur de la fenêtre, sans
+   défilement : les mains des autres en haut, l'horloge au milieu, la main du
+   joueur et ses commandes en bas. L'ordre du DOM suit l'ordre d'usage (main,
+   puis sections) ; la grille place chaque bloc à l'écran. */
+.game-screen {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 0;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.game-screen--placement {
+  grid-template-areas:
+    "turn"
+    "others"
+    "clock"
+    "own";
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.game-screen--phase {
+  grid-template-areas:
+    "title"
+    "actions"
+    "clock";
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.game-screen__turn {
+  grid-area: turn;
+  margin: 0;
+  font-weight: 600;
+}
+
+.game-screen__others {
+  grid-area: others;
+  display: flex;
+  gap: 3rem;
+}
+
+.game-screen__own {
+  grid-area: own;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.game-screen__controls,
+.game-screen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.game-screen__actions {
+  grid-area: actions;
+}
+
+.game-screen__candles,
+.game-screen__hint,
+.game-screen__rejection,
+.game-screen__phase-title {
+  margin: 0;
+}
+
+.game-screen__phase-title {
+  grid-area: title;
+  font-size: 1.25rem;
+}
+
+/* Hauteur réservée même vide : l'horloge ne saute pas à chaque refus. */
+.game-screen__rejection {
+  max-width: 40rem;
+  min-height: 1.6rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.game-screen__rejection:not(:empty) {
+  border-color: #e74c3c;
+  background: var(--color-bleu-nuit);
+}
+
+.game-screen__clock {
+  grid-area: clock;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.game-screen .clock-face {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+.game-screen__waiting {
+  text-align: center;
+}

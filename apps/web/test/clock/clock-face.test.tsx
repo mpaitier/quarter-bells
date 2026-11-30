@@ -1,9 +1,11 @@
 import type { PlacedCard } from "@quarter-bells/protocol";
 import { GAME_CLOCKS, parseClock, type Clock } from "@quarter-bells/rules";
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { ClockFace } from "../../src/clock/clock-face";
+import { clockWithRules } from "../game/views";
 import { renderWithTranslations } from "../render-with-translations";
 
 /** L'horloge de position `index` du chapitre 1. */
@@ -42,13 +44,21 @@ function renderClock(
   {
     startSection = 0,
     placements = [],
-  }: { startSection?: number; placements?: readonly PlacedCard[] } = {},
+    ...interaction
+  }: {
+    startSection?: number;
+    placements?: readonly PlacedCard[];
+    onSelectSection?: (sectionIndex: number) => void;
+    forbiddenSections?: ReadonlySet<number>;
+    highlightedRules?: ReadonlySet<string>;
+  } = {},
 ) {
   return renderWithTranslations(
     <ClockFace
       clock={clock}
       startSection={startSection}
       placements={placements}
+      {...interaction}
     />,
   );
 }
@@ -248,4 +258,70 @@ describe("ClockFace", () => {
       );
     },
   );
+
+  describe("placement (issue #37)", () => {
+    it("has no section button when it is only displayed", () => {
+      renderClock(bareClock());
+      expect(screen.queryAllByRole("button")).toHaveLength(0);
+    });
+
+    it("turns each section into a button that selects it", () => {
+      const onSelectSection = vi.fn();
+      renderClock(bareClock(), { onSelectSection });
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Poser devant la section de 6 h" }),
+      );
+
+      expect(screen.getAllByRole("button")).toHaveLength(6);
+      expect(onSelectSection).toHaveBeenCalledWith(3);
+    });
+
+    it("recalls the rules of the section in the hover text", () => {
+      renderClock(chapter1Clock(0), { onSelectSection: vi.fn() });
+      const target = screen.getByRole("button", {
+        name: "Poser devant la section de 2 h",
+      });
+      expect(target.querySelector("title")?.textContent).toBe(
+        "Poser devant la section de 2 h\nAu moins 1 carte Éternité devant cette section",
+      );
+    });
+
+    it("names and marks a forbidden section", () => {
+      renderClock(bareClock(), {
+        onSelectSection: vi.fn(),
+        forbiddenSections: new Set([1]),
+      });
+      expect(
+        screen.getByRole("button", {
+          name: "Poser devant la section de 2 h, pose interdite",
+        }),
+      ).toHaveClass("clock-face__target--forbidden");
+    });
+
+    it("highlights the rules given, in a section or in the center", () => {
+      const clock = clockWithRules(
+        { 1: [{ kind: "maxSum", params: { max: 9 } }] },
+        {
+          noMaxSum: true,
+          clockRules: [{ kind: "maxSum", params: { max: 20 } }],
+        },
+      );
+      renderClock(clock, {
+        highlightedRules: new Set(["section:1:0", "clock:0"]),
+      });
+
+      expect(
+        screen.getByRole("img", { name: "La section vaut au plus 9" }),
+      ).toHaveClass("rule-icon--highlighted");
+      expect(
+        screen.getByRole("img", { name: "Chaque section vaut au plus 20" }),
+      ).toHaveClass("rule-icon--highlighted");
+      expect(
+        screen.getByRole("img", {
+          name: "Pas de plafond de 24 : une section peut valoir plus de 24",
+        }),
+      ).not.toHaveClass("rule-icon--highlighted");
+    });
+  });
 });
