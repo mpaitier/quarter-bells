@@ -1,9 +1,10 @@
 import type { GameSetup } from "@quarter-bells/game";
 import type { PlayerId } from "@quarter-bells/rules";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { GameGatewayProvider } from "../game-gateway-provider";
 import { useGatewayView } from "../use-game-gateway";
+import { HandoffScreen } from "./handoff-screen";
 import { createLocalGameSession } from "./local-game-session";
 
 interface LocalGameProps {
@@ -30,14 +31,42 @@ export interface LocalControls {
  * L'écran montre la vue du joueur dont c'est le tour pendant la Pose, celle
  * de l'hôte le reste du temps. Changer de joueur remonte l'écran de jeu :
  * rien de la sélection d'un joueur ne passe au suivant.
+ *
+ * Avant chaque tour de la Pose, un écran de passage cache la table : le
+ * joueur suivant prend l'appareil et révèle sa main lui-même (issue #38).
  */
 export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
   // Une session par configuration : la créer dans un état initial, pas à
   // chaque rendu.
   const [session] = useState(() => createLocalGameSession(setup));
-  const hostView = useGatewayView(session.gatewayFor(setup.host));
+  const host = session.gatewayFor(setup.host);
+  const hostView = useGatewayView(host);
   const active: PlayerId =
     hostView?.phase === "placement" ? hostView.trial.currentPlayer : setup.host;
+
+  // Le joueur du tour a révélé sa main. Remis à faux à chaque nouveau tour :
+  // un autre joueur doit poser, ou une Pose commence (première épreuve,
+  // horloge suivante, nouvelle tentative).
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    let previous = host.getView();
+    return host.subscribe((event) => {
+      // Un refus ne change pas la vue : seul un changement de vue peut
+      // ouvrir un nouveau tour.
+      if (event.type === "viewChanged") {
+        const next = event.view;
+        const newTurn =
+          next.phase === "placement" &&
+          (previous?.phase !== "placement" ||
+            previous.trial.currentPlayer !== next.trial.currentPlayer);
+        if (newTurn) {
+          setRevealed(false);
+        }
+        previous = next;
+      }
+    });
+  }, [host]);
+  const handoff = hostView?.phase === "placement" && !revealed;
 
   const controls: LocalControls = {
     inDiscussion: hostView?.phase === "discussion",
@@ -51,9 +80,18 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
   return (
     <>
       {toolbar?.(controls)}
-      <GameGatewayProvider key={active} gateway={session.gatewayFor(active)}>
-        {children}
-      </GameGatewayProvider>
+      {handoff ? (
+        <HandoffScreen
+          player={active}
+          onReveal={() => {
+            setRevealed(true);
+          }}
+        />
+      ) : (
+        <GameGatewayProvider key={active} gateway={session.gatewayFor(active)}>
+          {children}
+        </GameGatewayProvider>
+      )}
     </>
   );
 }

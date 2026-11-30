@@ -12,7 +12,16 @@ async function startPlacement(): Promise<void> {
   fireEvent.click(
     await screen.findByRole("button", { name: "Tous les joueurs sont prêts" }),
   );
-  await screen.findByText("À vous de poser, ana");
+}
+
+/** Le joueur suivant prend l'appareil et révèle sa main. */
+async function reveal(player: string): Promise<void> {
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: `Je suis ${player}, afficher ma main`,
+    }),
+  );
+  await screen.findByText(`À vous de poser, ${player}`);
 }
 
 /** Pose la première carte de la main sur la première section permise. */
@@ -32,21 +41,89 @@ function placeFirstCard(): void {
   fireEvent.click(target);
 }
 
-// Parcours en local, par l'écran seulement : annonce, Discussion, puis la
-// Pose passe d'un joueur à l'autre.
 describe("LocalPlay", () => {
-  it("plays a placement and hands the screen to the next player", async () => {
+  it("says that the local mode is a test mode", () => {
     renderWithTranslations(<LocalPlay initialSeed={7} />);
+    expect(
+      screen.getByText("Mode test : tous les joueurs sur le même écran"),
+    ).toBeInTheDocument();
+  });
+
+  // Issue #38 : entre deux tours, rien de la table n'est visible.
+  describe("handing the device over", () => {
+    it("hides every hand until the first player reveals theirs", async () => {
+      renderWithTranslations(<LocalPlay initialSeed={7} />);
+      await startPlacement();
+
+      expect(
+        await screen.findByRole("heading", { name: "Au tour de ana" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Votre main" }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryAllByRole("img")).toHaveLength(0);
+      expect(
+        screen.getByRole("button", { name: "Je suis ana, afficher ma main" }),
+      ).toHaveFocus();
+
+      await reveal("ana");
+      expect(
+        screen.getByRole("region", { name: "Votre main" }),
+      ).toBeInTheDocument();
+    });
+
+    it("hides the table again after each placement", async () => {
+      renderWithTranslations(<LocalPlay initialSeed={7} />);
+      await startPlacement();
+      await reveal("ana");
+
+      placeFirstCard();
+
+      expect(
+        await screen.findByRole("heading", { name: "Au tour de ben" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Votre main" }),
+      ).not.toBeInTheDocument();
+
+      await reveal("ben");
+      // La carte d'ana, posée face cachée, n'a pas de valeur pour ben.
+      const placed = screen.getByRole("group", { name: "1 carte posée" });
+      expect(within(placed).getByRole("img")).toHaveAccessibleName(
+        /^(Instant|Éternité), face cachée$/,
+      );
+    });
+  });
+
+  // À 2 joueurs, la réserve rejoint la main quand chacun a posé 2 cartes.
+  it("puts the reserve into the hand at the right time with 2 players", async () => {
+    renderWithTranslations(<LocalPlay initialSeed={7} />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Joueurs" }), {
+      target: { value: "2" },
+    });
     await startPlacement();
+    await reveal("ana");
+
+    const handSize = () =>
+      within(screen.getByRole("region", { name: "Votre main" })).getAllByRole(
+        "button",
+      ).length;
+    expect(handSize()).toBe(4);
+    expect(
+      screen.getByRole("list", { name: "Votre réserve" }),
+    ).toBeInTheDocument();
 
     placeFirstCard();
+    for (const player of ["ben", "ana", "ben"]) {
+      await reveal(player);
+      placeFirstCard();
+    }
+    await reveal("ana");
 
-    expect(await screen.findByText("À vous de poser, ben")).toBeInTheDocument();
-    // La carte d'ana, posée face cachée, n'a plus de valeur pour ben.
-    const placed = screen.getByRole("group", { name: "1 carte posée" });
-    expect(within(placed).getByRole("img")).toHaveAccessibleName(
-      /^(Instant|Éternité), face cachée$/,
-    );
+    expect(handSize()).toBe(4);
+    expect(
+      screen.queryByRole("list", { name: "Votre réserve" }),
+    ).not.toBeInTheDocument();
   });
 
   it("starts a new game with another number of players", async () => {
@@ -55,6 +132,7 @@ describe("LocalPlay", () => {
       target: { value: "4" },
     });
     await startPlacement();
+    await reveal("ana");
     expect(
       screen.getByRole("region", { name: "Main de dan" }),
     ).toBeInTheDocument();

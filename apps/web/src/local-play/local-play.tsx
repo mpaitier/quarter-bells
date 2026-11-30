@@ -47,6 +47,11 @@ export function LocalPlay({ initialSeed }: LocalPlayProps) {
             role="toolbar"
             aria-label={intl.formatMessage({ id: "local.toolbar" })}
           >
+            {/* Le mode local n'est pas un mode de jeu : il sert au
+                développement et aux tests (roadmap.md, issue #38). */}
+            <p className="local-play__badge">
+              <FormattedMessage id="local.testMode" />
+            </p>
             <label htmlFor={playersId}>
               <FormattedMessage id="local.players" />
             </label>

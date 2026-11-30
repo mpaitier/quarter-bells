@@ -9,6 +9,10 @@
      couleur n'est qu'un repère en plus du symbole (NF-ACC-01). */
   --color-ambre: #e3a72f;
   --color-violet: #6d4c9f;
+  /* Sommes des sections à la Résolution (F-JEU-12) : vert si l'ordre
+     croissant est respecté, rouge sinon. */
+  --color-vert: #2f6f3e;
+  --color-rouge: #a8322a;
 
   /* Le fond de la page est sombre : le navigateur adapte ses propres
      éléments (barres de défilement, champs de formulaire). */

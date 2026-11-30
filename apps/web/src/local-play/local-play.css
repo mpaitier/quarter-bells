@@ -16,3 +16,13 @@
   gap: 0.5rem 1rem;
   padding: 0.5rem 1rem 0;
 }
+
+/* Bandeau « mode test » : il doit se voir au premier coup d'œil. */
+.local-play__badge {
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  border: 2px dashed var(--color-ambre);
+  border-radius: 6px;
+  color: var(--color-ambre);
+  font-weight: 700;
+}

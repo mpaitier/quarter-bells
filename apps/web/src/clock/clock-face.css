@@ -114,3 +114,25 @@
     transition: none;
   }
 }
+
+/* Somme d'une section à la Résolution (F-JEU-12). */
+.section-sum rect {
+  stroke: var(--color-creme);
+  stroke-width: 0.5;
+}
+
+.section-sum text {
+  fill: var(--color-creme);
+  font-size: 3.6px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.section-sum--ascending rect {
+  fill: var(--color-vert);
+}
+
+.section-sum--descending rect {
+  fill: var(--color-rouge);
+  stroke-dasharray: 1 0.6;
+}

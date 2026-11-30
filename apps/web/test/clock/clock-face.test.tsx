@@ -324,4 +324,44 @@ describe("ClockFace", () => {
       ).not.toHaveClass("rule-icon--highlighted");
     });
   });
+
+  describe("section sums (F-JEU-12)", () => {
+    it("shows no sum while the cards are not all revealed", () => {
+      renderClock(bareClock());
+      expect(
+        screen.queryByRole("img", { name: /^Somme de la section/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the sum of each section, in green or in red", () => {
+      renderWithTranslations(
+        <ClockFace
+          clock={bareClock()}
+          startSection={0}
+          placements={[]}
+          sectionSums={
+            new Map([
+              [0, { value: 6, ascending: true }],
+              [1, { value: 4, ascending: false }],
+            ])
+          }
+        />,
+      );
+
+      const first = within(
+        screen.getByRole("group", { name: /^Section de 12 h/ }),
+      ).getByRole("img", {
+        name: "Somme de la section : 6, dans l'ordre croissant",
+      });
+      const second = within(
+        screen.getByRole("group", { name: "Section de 2 h" }),
+      ).getByRole("img", {
+        name: "Somme de la section : 4, plus petite que la section précédente",
+      });
+
+      expect(first).toHaveClass("section-sum--ascending");
+      expect(first).toHaveTextContent("6");
+      expect(second).toHaveClass("section-sum--descending");
+    });
+  });
 });
