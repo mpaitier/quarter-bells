@@ -1,0 +1,17 @@
+/* La partie locale occupe toute la fenêtre : sa barre d'outils, puis
+   l'écran de jeu dans la hauteur qui reste. */
+.local-play {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.local-play__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem 0;
+}

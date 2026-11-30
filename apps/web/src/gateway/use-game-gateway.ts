@@ -34,13 +34,21 @@ export function useGameGateway(): GameGateway {
 /**
  * La vue du joueur, mise à jour à chaque changement. undefined tant que la
  * passerelle n'en a reçu aucune.
+ */
+export function usePlayerView(): PlayerView | undefined {
+  return useGatewayView(useGameGateway());
+}
+
+/**
+ * La vue reçue par une passerelle donnée, hors de GameGatewayProvider. Sert
+ * à la partie locale, qui suit la vue de l'hôte pour savoir quel joueur
+ * afficher.
  *
  * useSyncExternalStore plutôt qu'un useState alimenté par un effet : React
  * relit la vue au bon moment et ne mélange jamais deux versions dans un même
  * rendu.
  */
-export function usePlayerView(): PlayerView | undefined {
-  const gateway = useGameGateway();
+export function useGatewayView(gateway: GameGateway): PlayerView | undefined {
   const subscribe = useCallback(
     (onViewChange: () => void) =>
       gateway.subscribe((event) => {

@@ -43,6 +43,14 @@ Le cadran doit respecter la géométrie du code : section 0 centrée sur 12 h, s
 
 Les couleurs viennent de la palette de `packages/assets` (ADR 0013). `test/theme/palette.test.ts` vérifie que `styles.css` les reprend à l'identique et que les paires texte sur fond respectent le contraste AA (NF-ACC-03).
 
+## Écran de jeu et partie locale
+
+`src/game/game-screen.tsx` est l'écran de jeu : il ne connaît que la vue de son joueur et la passerelle (ADR 0017). Pendant la Pose, `PlacementScreen` gère la sélection d'une carte, le choix de la face et celui d'une section (issue #37). Le guidage (sections interdites, règle mise en avant et cartes valides après un refus) est calculé à partir de la vue dans `placement-guidance.ts`, avec `listPlacementOptions` du moteur. Les autres phases ont un écran provisoire, `PhaseScreen`, en attendant leurs propres issues.
+
+`src/local-play/` joue une partie locale du J2 : tous les joueurs à tour de rôle sur le même écran. `LocalGame` montre la vue du joueur dont c'est le tour, et celle de l'hôte le reste du temps. L'atelier reste accessible à l'adresse `#atelier`.
+
+Les réglages du joueur (pour l'instant, le guidage des poses) sont gardés dans le `localStorage` du navigateur par `src/settings/`. Si le stockage manque ou échoue, les réglages par défaut s'appliquent et le jeu continue.
+
 ## Passerelle de jeu
 
 L'écran ne parle à la partie que par le port `GameGateway` (`src/gateway/game-gateway.ts`, [ADR 0017](../../docs/adr/0017-brancher-l-ecran-sur-une-passerelle-de-jeu.md)) : il envoie des commandes et reçoit la vue de son joueur.

@@ -1,7 +1,13 @@
 import { FormattedMessage } from "react-intl";
+import { LocalPlay } from "./local-play/local-play";
+import { useHash } from "./use-hash";
 import { ClockWorkbench } from "./workbench/clock-workbench";
 
+/** Ancre de l'atelier : l'adresse « …/#atelier » l'affiche. */
+export const WORKBENCH_HASH = "#atelier";
+
 export function App() {
+  const hash = useHash();
   return (
     <main>
       {/* Titre masqué à l'écran : la table de jeu prend toute la place. Il
@@ -9,8 +15,9 @@ export function App() {
       <h1 className="visually-hidden">
         <FormattedMessage id="app.title" />
       </h1>
-      {/* Provisoire : laissera la place à l'écran de jeu. */}
-      <ClockWorkbench />
+      {/* Provisoire : la partie locale du J2, et l'atelier pour vérifier les
+          composants à l'œil. Les salles du J3 prendront leur place. */}
+      {hash === WORKBENCH_HASH ? <ClockWorkbench /> : <LocalPlay />}
     </main>
   );
 }

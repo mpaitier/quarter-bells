@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { App } from "../src/app";
+import { App, WORKBENCH_HASH } from "../src/app";
 import { renderWithTranslations } from "./render-with-translations";
 
 describe("App", () => {
@@ -15,5 +15,21 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Quarter Bells" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows the local game by default", async () => {
+    renderWithTranslations(<App />);
+    expect(
+      await screen.findByRole("button", { name: "Passer à la discussion" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the workbench at #atelier", () => {
+    window.location.hash = WORKBENCH_HASH;
+    renderWithTranslations(<App />);
+    expect(
+      screen.getByRole("combobox", { name: "Horloge" }),
+    ).toBeInTheDocument();
+    window.location.hash = "";
   });
 });
