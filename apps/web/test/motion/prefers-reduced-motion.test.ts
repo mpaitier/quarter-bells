@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { prefersReducedMotion } from "../../src/candles/prefers-reduced-motion";
+import { prefersReducedMotion } from "../../src/motion/prefers-reduced-motion";
 
 describe("prefersReducedMotion", () => {
   afterEach(() => {

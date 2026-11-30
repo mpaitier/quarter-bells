@@ -2,7 +2,10 @@ import type { OwnSeat } from "@quarter-bells/protocol";
 import type { CardId } from "@quarter-bells/rules";
 import { useIntl } from "react-intl";
 
+import type { DealtCounts } from "./deal-counts";
+
 import { describeHandCard } from "./card-label";
+import { DealtItem } from "./dealt-item";
 import { PlayingCard } from "./playing-card";
 
 interface OwnHandProps {
@@ -16,6 +19,11 @@ interface OwnHandProps {
    * exemple), les cartes ne sont que des images.
    */
   readonly onSelect?: (cardId: CardId) => void;
+  /**
+   * Pendant la distribution, cartes déjà reçues dans la main et la réserve.
+   * Absent : tout est distribué.
+   */
+  readonly dealt?: DealtCounts | undefined;
 }
 
 /**
@@ -30,6 +38,7 @@ export function OwnHand({
   selectedCardId,
   glowingCardIds,
   onSelect,
+  dealt,
 }: OwnHandProps) {
   const intl = useIntl();
   return (
@@ -38,8 +47,11 @@ export function OwnHand({
       aria-label={intl.formatMessage({ id: "hand.own.label" })}
     >
       <ul className="hand__cards">
-        {seat.hand.map((card) => (
-          <li key={card.id}>
+        {seat.hand.map((card, position) => (
+          <DealtItem
+            key={card.id}
+            dealt={dealt === undefined || position < dealt.hand}
+          >
             <PlayingCard
               family={card.family}
               value={card.value}
@@ -54,7 +66,7 @@ export function OwnHand({
                     },
                   })}
             />
-          </li>
+          </DealtItem>
         ))}
       </ul>
       {seat.reserve.length === 0 ? null : (
@@ -62,13 +74,16 @@ export function OwnHand({
           className="hand__cards hand__cards--reserve"
           aria-label={intl.formatMessage({ id: "hand.own.reserve" })}
         >
-          {seat.reserve.map((card) => (
-            <li key={card.id}>
+          {seat.reserve.map((card, position) => (
+            <DealtItem
+              key={card.id}
+              dealt={dealt === undefined || position < dealt.reserve}
+            >
               <PlayingCard
                 family={card.family}
                 label={describeHandCard(intl, card.family, undefined)}
               />
-            </li>
+            </DealtItem>
           ))}
         </ul>
       )}

@@ -1,0 +1,67 @@
+/* Choix de l'ordre de passage (F-JEU-05). */
+.turn-order {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1rem;
+}
+
+.turn-order h2 {
+  margin: 0;
+}
+
+.turn-order__ranks {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+}
+
+/* Chaque rang montre son numéro, puis le joueur ou un tiret. */
+.turn-order__rank {
+  counter-increment: rank;
+  min-width: 5rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--color-laiton);
+  border-radius: 8px;
+  background: var(--color-bleu-nuit);
+  text-align: center;
+}
+
+.turn-order__rank::before {
+  content: counter(rank) ". ";
+  color: var(--color-laiton);
+}
+
+/* Le rang à attribuer : contour en pointillé ambre, en plus de la couleur. */
+.turn-order__rank--current {
+  border-style: dashed;
+  border-color: var(--color-ambre);
+}
+
+.turn-order__choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.turn-order__question {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+}
+
+.turn-order__random {
+  min-width: 2.5rem;
+  font-weight: 700;
+}
+
+.turn-order__actions {
+  display: flex;
+  gap: 0.5rem;
+}

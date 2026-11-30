@@ -11,6 +11,10 @@ import { ClockFace, type SectionSum } from "../clock/clock-face";
 import { violatedRules } from "../clock/violated-rules";
 import { useSendCommand } from "../gateway/use-game-gateway";
 import { describeFailure } from "./failure-text";
+import { PhaseSteps } from "./phase-steps";
+import { ReadyButton } from "./ready-button";
+import { ReadyStatuses } from "./ready-statuses";
+import { stepOf } from "./steps";
 import "./game-screen.css";
 
 interface PhaseScreenProps {
@@ -28,15 +32,26 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
   const send = useSendCommand();
   const isHost = view.viewer === view.host;
   const resolution = "trial" in view ? view.trial.resolution : undefined;
+  const step = stepOf(view.phase);
 
   return (
     <div className="game-screen game-screen--phase">
-      <h2 className="game-screen__phase-title">
-        {intl.formatMessage(
-          { id: `game.phase.${view.phase}` as const },
-          { position: view.clockIndex + 1, count: view.clockCount },
-        )}
-      </h2>
+      {step === undefined ? null : <PhaseSteps current={step} />}
+
+      {view.phase === "announcing" ? (
+        <Announcement view={view} />
+      ) : (
+        <h2 className="game-screen__phase-title">
+          {intl.formatMessage(
+            { id: `game.phase.${view.phase}` as const },
+            {
+              chapter: view.chapterNumber,
+              position: view.clockIndex + 1,
+              count: view.clockCount,
+            },
+          )}
+        </h2>
+      )}
 
       <div className="game-screen__actions">
         {view.phase === "announcing" && isHost ? (
@@ -51,14 +66,18 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
         ) : null}
 
         {view.phase === "discussion" || view.phase === "chapterCompleted" ? (
-          <ReadyButton
-            ready={view.readyPlayers.includes(view.viewer)}
-            readyCount={view.readyPlayers.length}
-            playerCount={view.turnOrder.length}
-            onToggle={(ready) => {
-              send({ type: "setReady", ready });
-            }}
-          />
+          <>
+            <ReadyButton
+              ready={view.readyPlayers.includes(view.viewer)}
+              onToggle={(ready) => {
+                send({ type: "setReady", ready });
+              }}
+            />
+            <ReadyStatuses
+              players={view.turnOrder}
+              readyPlayers={view.readyPlayers}
+            />
+          </>
         ) : null}
 
         {view.phase === "succeeded" && isHost ? (
@@ -177,6 +196,37 @@ function PhaseCandles({ view }: PhaseScreenProps) {
   }
 }
 
+interface AnnouncementProps {
+  readonly view: Extract<PlayerView, { readonly phase: "announcing" }>;
+}
+
+/**
+ * Annonce du chapitre et de l'horloge (F-JEU-01) : deux lignes qui
+ * apparaissent l'une après l'autre. Le titre lu par les lecteurs d'écran
+ * est la phrase complète ; les deux lignes ne sont que l'affichage.
+ */
+function Announcement({ view }: AnnouncementProps) {
+  const intl = useIntl();
+  const values = {
+    chapter: view.chapterNumber,
+    position: view.clockIndex + 1,
+    count: view.clockCount,
+  };
+  return (
+    <h2
+      className="game-screen__phase-title announcement"
+      aria-label={intl.formatMessage({ id: "game.phase.announcing" }, values)}
+    >
+      <span className="announcement__chapter" aria-hidden="true">
+        {intl.formatMessage({ id: "announcement.chapter" }, values)}
+      </span>
+      <span className="announcement__clock" aria-hidden="true">
+        {intl.formatMessage({ id: "announcement.clock" }, values)}
+      </span>
+    </h2>
+  );
+}
+
 interface FailureReasonsProps {
   readonly resolution: ResolvedTrialView["resolution"];
 }
@@ -221,40 +271,5 @@ function inRevealOrder(
   const position = (section: number) => rank.get(section) ?? 0;
   return resolution.violations.toSorted(
     (a, b) => position(a.section) - position(b.section),
-  );
-}
-
-interface ReadyButtonProps {
-  readonly ready: boolean;
-  readonly readyCount: number;
-  readonly playerCount: number;
-  readonly onToggle: (ready: boolean) => void;
-}
-
-function ReadyButton({
-  ready,
-  readyCount,
-  playerCount,
-  onToggle,
-}: ReadyButtonProps) {
-  const intl = useIntl();
-  return (
-    <>
-      <button
-        type="button"
-        aria-pressed={ready}
-        onClick={() => {
-          onToggle(!ready);
-        }}
-      >
-        <FormattedMessage id="game.action.ready" />
-      </button>
-      <span>
-        {intl.formatMessage(
-          { id: "game.readyCount" },
-          { ready: readyCount, total: playerCount },
-        )}
-      </span>
-    </>
   );
 }

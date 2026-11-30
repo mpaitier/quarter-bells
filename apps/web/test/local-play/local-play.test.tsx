@@ -4,8 +4,29 @@ import { describe, expect, it } from "vitest";
 import { LocalPlay } from "../../src/local-play/local-play";
 import { renderWithTranslations } from "../render-with-translations";
 
-/** Va jusqu'à la Pose : l'hôte termine l'annonce, tout le monde est prêt. */
+/**
+ * Fixe l'ordre de passage dans l'ordre des noms (ana, ben…) et lance la
+ * partie : le dernier joueur prend son rang tout seul.
+ */
+function chooseNameOrder(): void {
+  const confirm = screen.getByRole("button", { name: "Commencer la partie" });
+  while (confirm.hasAttribute("disabled")) {
+    const choices = screen.getByRole("group", { name: /^Qui joue en/ });
+    const [first] = within(choices).getAllByRole("button");
+    if (first === undefined) {
+      throw new Error("No player left to choose");
+    }
+    fireEvent.click(first);
+  }
+  fireEvent.click(confirm);
+}
+
+/**
+ * Va jusqu'à la Pose : ordre de passage, l'hôte termine l'annonce, tout le
+ * monde est prêt.
+ */
 async function startPlacement(): Promise<void> {
+  chooseNameOrder();
   fireEvent.click(
     await screen.findByRole("button", { name: "Passer à la discussion" }),
   );
@@ -139,9 +160,54 @@ describe("LocalPlay", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Nouvelle partie" }));
 
+    // Nouvelle partie : l'ordre de passage se choisit à nouveau.
     expect(
-      await screen.findByRole("button", { name: "Passer à la discussion" }),
+      screen.getByRole("heading", { name: "Ordre de passage" }),
     ).toBeInTheDocument();
+  });
+
+  // ADR 0020 : l'ordre choisi est celui de la partie, hôte compris.
+  it("plays in the turn order chosen before the game", async () => {
+    renderWithTranslations(<LocalPlay initialSeed={7} random={() => 0.99} />);
+    fireEvent.click(screen.getByRole("button", { name: "cleo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tirer au hasard" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Commencer la partie" }),
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Passer à la discussion" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Tous les joueurs sont prêts",
+      }),
+    );
+    // cleo, puis le tirage (le dernier des restants : ben), puis ana.
+    expect(
+      await screen.findByRole("heading", { name: "Au tour de cleo" }),
+    ).toBeInTheDocument();
+  });
+
+  // Au J3, chacun clique « Prêt » sur son appareil ; en local, on choisit
+  // pour qui on clique.
+  it("lets the test mode click « Prêt » for any player", async () => {
+    renderWithTranslations(<LocalPlay initialSeed={7} />);
+    chooseNameOrder();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Passer à la discussion" }),
+    );
+
+    fireEvent.change(
+      await screen.findByRole("combobox", { name: "Écran de" }),
+      { target: { value: "cleo" } },
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Je suis prêt" }),
+    );
+
+    expect(await screen.findByText("cleo est prêt")).toBeInTheDocument();
+    expect(screen.getByText("ana réfléchit")).toBeInTheDocument();
   });
 
   it("ignores a player count it does not know", () => {
@@ -153,6 +219,7 @@ describe("LocalPlay", () => {
 
   it("draws a seed when none is given", async () => {
     renderWithTranslations(<LocalPlay />);
+    chooseNameOrder();
     expect(
       await screen.findByRole("button", { name: "Passer à la discussion" }),
     ).toBeInTheDocument();

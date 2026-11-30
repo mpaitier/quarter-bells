@@ -53,6 +53,8 @@ Point d'entrée de la documentation. À ouvrir en premier en revenant sur le pro
 | [0016](adr/0016-evaluer-une-pose-depuis-la-vue-d-un-joueur.md) | Évaluer une pose depuis la vue d'un joueur | Accepté                    |
 | [0017](adr/0017-brancher-l-ecran-sur-une-passerelle-de-jeu.md) | Brancher l'écran sur une passerelle de jeu | Accepté                    |
 | [0018](adr/0018-le-nombre-de-cartes-est-une-borne-connue.md)   | Le nombre de cartes est une borne connue   | Accepté                    |
+| [0019](adr/0019-sans-guidage-le-joueur-est-libre.md)           | Sans guidage, le joueur est libre          | Accepté                    |
+| [0020](adr/0020-fixer-l-ordre-de-passage-avant-la-partie.md)   | Fixer l'ordre de passage avant la partie   | Accepté                    |
 
 Nouveau ADR : partir de [template.md](adr/template.md).
 

@@ -59,8 +59,13 @@ describe("PhaseScreen", () => {
   it("lets the host end the announcement", () => {
     const gateway = renderPhase(viewOf(createGame(SETUP), "ana", "announcing"));
     expect(
-      screen.getByRole("heading", { name: "Annonce de l'horloge 1 sur 1" }),
-    ).toBeInTheDocument();
+      screen.getByRole("heading", { name: "Chapitre 1, horloge 1 sur 1" }),
+    ).toHaveTextContent("Chapitre 1Horloge 1 / 1");
+    expect(
+      within(
+        screen.getByRole("list", { name: "Phases de l'épreuve" }),
+      ).getByText("Annonce"),
+    ).toHaveAttribute("aria-current", "step");
     expect(
       screen.getByRole("group", { name: "Aucune bougie bonus sur 3" }),
     ).toBeInTheDocument();
@@ -83,9 +88,19 @@ describe("PhaseScreen", () => {
       player: "ana",
     });
     const gateway = renderPhase(viewOf(discussion, "ben", "discussion"));
-    expect(screen.getByText("0 sur 2 prêts")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Je suis prêt" });
+    expect(button).toHaveTextContent("✕Prêt ?");
+    expect(
+      within(screen.getByRole("list", { name: "Statut des joueurs" }))
+        .getAllByRole("listitem")
+        .map((status) => status.textContent),
+    ).toEqual(["✕ana réfléchit", "✕ben réfléchit"]);
+    // F-JEU-03 : pendant la Discussion, aucune carte n'est montrée.
+    expect(
+      screen.queryAllByRole("img", { name: /^(Instant|Éternité)/ }),
+    ).toHaveLength(0);
 
-    fireEvent.click(screen.getByRole("button", { name: "Je suis prêt" }));
+    fireEvent.click(button);
     expect(gateway.send).toHaveBeenCalledWith({
       type: "setReady",
       ready: true,
@@ -99,6 +114,8 @@ describe("PhaseScreen", () => {
     renderPhase(viewOf(ready, "ben", "discussion"));
     const buttons = screen.getAllByRole("button", { name: "Je suis prêt" });
     expect(buttons.at(-1)).toHaveAttribute("aria-pressed", "true");
+    expect(buttons.at(-1)).toHaveTextContent("✓Prêt !");
+    expect(screen.getByText("ben est prêt")).toBeInTheDocument();
   });
 
   it("shows the revealed cards and lets the host retry a failed clock", () => {

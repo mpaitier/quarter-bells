@@ -1,6 +1,6 @@
 import type { PlacementView } from "@quarter-bells/protocol";
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PlacementScreen } from "../../src/game/placement-screen";
 import { GameGatewayProvider } from "../../src/gateway/game-gateway-provider";
@@ -203,6 +203,66 @@ describe("PlacementScreen", () => {
       fireEvent.click(firstCard());
       fireEvent.keyDown(firstCard(), { key: "Tab" });
       expect(firstCard()).toHaveAttribute("aria-pressed", "true");
+    });
+  });
+
+  describe("dealing (F-JEU-02)", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    const step = (name: string) =>
+      within(
+        screen.getByRole("list", { name: "Phases de l'épreuve" }),
+      ).getByText(name);
+
+    it("deals one card at a time from the deck, in turn order", () => {
+      vi.useFakeTimers();
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      const view = anaView();
+      renderPlacement(view);
+      const dealtIn = (hand: HTMLElement) =>
+        hand.querySelectorAll("li:not(.hand__slot--undealt)").length;
+      const own = () => screen.getByRole("region", { name: "Votre main" });
+      const ben = () => screen.getByRole("region", { name: /^Main de ben/ });
+      const tick = () => {
+        act(() => {
+          vi.advanceTimersByTime(220);
+        });
+      };
+
+      expect(step("Distribution")).toHaveAttribute("aria-current", "step");
+      expect(document.querySelector(".deal-deck")).not.toBeNull();
+      expect(dealtIn(own())).toBe(0);
+      // Pas de sélection tant que la main n'est pas complète.
+      expect(within(own()).queryAllByRole("button")).toHaveLength(0);
+
+      tick();
+      expect([dealtIn(own()), dealtIn(ben())]).toEqual([1, 0]);
+      tick();
+      expect([dealtIn(own()), dealtIn(ben())]).toEqual([1, 1]);
+      tick();
+      expect([dealtIn(own()), dealtIn(ben())]).toEqual([2, 1]);
+
+      // Les 9 cartes qui restent, puis le trajet de la dernière.
+      for (let card = 0; card < 9; card += 1) {
+        tick();
+      }
+      expect(step("Distribution")).toHaveAttribute("aria-current", "step");
+      act(() => {
+        vi.advanceTimersByTime(450);
+      });
+      expect(step("Pose")).toHaveAttribute("aria-current", "step");
+      expect(document.querySelector(".deal-deck")).toBeNull();
+      expect(document.querySelectorAll(".hand__slot--undealt")).toHaveLength(0);
+      expect(view.turnOrder).toEqual(["ana", "ben"]);
+    });
+
+    it("does not deal when the system asks for reduced motion", () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
+      renderPlacement(anaView());
+      expect(step("Pose")).toHaveAttribute("aria-current", "step");
     });
   });
 

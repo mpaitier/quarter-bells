@@ -40,7 +40,7 @@ describe("GameScreen", () => {
   it("shows the phase screen in the other phases", () => {
     renderScreen(viewOf(createGame(SETUP), "ana", "announcing"));
     expect(
-      screen.getByRole("heading", { name: "Annonce de l'horloge 1 sur 1" }),
+      screen.getByRole("heading", { name: "Chapitre 1, horloge 1 sur 1" }),
     ).toBeInTheDocument();
   });
 });

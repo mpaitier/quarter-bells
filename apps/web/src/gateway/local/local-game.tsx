@@ -24,12 +24,23 @@ export interface LocalControls {
   readonly everyoneReady: () => void;
   /** La partie est en Discussion : everyoneReady a un effet. */
   readonly inDiscussion: boolean;
+  /**
+   * Joueur dont l'écran est affiché hors de la Pose. Au J3, chacun clique
+   * « Prêt » sur son appareil ; en local, on choisit pour qui on clique.
+   */
+  readonly shownPlayer: PlayerId;
+  readonly showPlayer: (player: PlayerId) => void;
+  /** Hors de la Pose : le joueur affiché se choisit. */
+  readonly canChoosePlayer: boolean;
+  /** Les joueurs de la partie, dans l'ordre de passage. */
+  readonly players: readonly PlayerId[];
 }
 
 /**
  * Partie locale du J2 : tous les joueurs partagent l'écran (roadmap.md).
- * L'écran montre la vue du joueur dont c'est le tour pendant la Pose, celle
- * de l'hôte le reste du temps. Changer de joueur remonte l'écran de jeu :
+ * L'écran montre la vue du joueur dont c'est le tour pendant la Pose, et
+ * celle du joueur choisi dans la barre d'outils le reste du temps (l'hôte
+ * par défaut). Changer de joueur remonte l'écran de jeu :
  * rien de la sélection d'un joueur ne passe au suivant.
  *
  * Avant chaque tour de la Pose, un écran de passage cache la table : le
@@ -41,8 +52,12 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
   const [session] = useState(() => createLocalGameSession(setup));
   const host = session.gatewayFor(setup.host);
   const hostView = useGatewayView(host);
+  const [shownPlayer, setShownPlayer] = useState<PlayerId>(setup.host);
+  // Pendant la Pose, c'est toujours le joueur du tour.
   const active: PlayerId =
-    hostView?.phase === "placement" ? hostView.trial.currentPlayer : setup.host;
+    hostView?.phase === "placement"
+      ? hostView.trial.currentPlayer
+      : shownPlayer;
 
   // Le joueur du tour a révélé sa main. Remis à faux à chaque nouveau tour :
   // un autre joueur doit poser, ou une Pose commence (première épreuve,
@@ -70,6 +85,10 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
 
   const controls: LocalControls = {
     inDiscussion: hostView?.phase === "discussion",
+    shownPlayer,
+    showPlayer: setShownPlayer,
+    canChoosePlayer: hostView !== undefined && hostView.phase !== "placement",
+    players: setup.turnOrder,
     everyoneReady: () => {
       for (const player of setup.turnOrder) {
         session.gatewayFor(player).send({ type: "setReady", ready: true });
