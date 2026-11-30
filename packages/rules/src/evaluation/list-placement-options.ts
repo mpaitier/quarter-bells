@@ -8,6 +8,9 @@ import {
   isKnownBoundViolation,
 } from "./evaluate-placement.js";
 
+/** Règles de l'horloge lues par l'évaluation. */
+type ClockRules = Pick<Clock, "sections" | "clockRules" | "noMaxSum">;
+
 /**
  * Une pose envisageable : une carte de la main devant une section, et ce que
  * le moteur en dit.
@@ -48,21 +51,16 @@ export interface PlacementOption {
  * main, puis sections de 0 à 5 ; liste vide si la main est vide
  */
 export function listPlacementOptions(
-  clock: Pick<Clock, "sections" | "clockRules" | "noMaxSum">,
+  clock: ClockRules,
   placements: readonly PublicPlacement[],
   hand: readonly Card[],
 ): PlacementOption[] {
-  // Première passe : les violations de chaque pose, sans exception. Seules
-  // les poses face cachée sont évaluées, la face ne change rien.
+  // Première passe : les violations de chaque pose, sans exception.
   const evaluated = hand.flatMap((card) =>
     SECTION_INDEXES.map((sectionIndex) => ({
       cardId: card.id,
       sectionIndex,
-      violations: evaluatePlacement(clock, placements, {
-        sectionIndex,
-        card,
-        faceUp: false,
-      }),
+      violations: violationsOf(clock, placements, card, sectionIndex),
     })),
   );
 
@@ -75,8 +73,79 @@ export function listPlacementOptions(
   // Seconde passe : la décision, qui a besoin de toutes les évaluations.
   return evaluated.map((option) => ({
     ...option,
-    permitted:
-      option.violations.length === 0 ||
-      (!someFullyPermitted && option.violations.every(isKnownBoundViolation)),
+    permitted: decide(option.violations, () => someFullyPermitted),
   }));
+}
+
+/**
+ * L'option d'une seule pose, sans évaluer les autres quand ce n'est pas
+ * nécessaire : même résultat que l'élément correspondant de
+ * listPlacementOptions.
+ *
+ * C'est ce qu'appelle l'épreuve à chaque pose. Une pose sans violation est
+ * permise sans regarder le reste de la main ; les autres poses ne sont
+ * évaluées que si celle-ci n'enfreint que des bornes connues, et seulement
+ * jusqu'à en trouver une entièrement permise. Évaluer toute la main à chaque
+ * pose multipliait le coût d'une action par le nombre d'options (jusqu'à 36).
+ *
+ * Interne au paquet : le client a besoin de toutes les options pour guider
+ * le joueur, il appelle listPlacementOptions.
+ */
+export function evaluatePlacementOption(
+  clock: ClockRules,
+  placements: readonly PublicPlacement[],
+  hand: readonly Card[],
+  card: Card,
+  sectionIndex: number,
+): PlacementOption {
+  const violations = violationsOf(clock, placements, card, sectionIndex);
+  return {
+    cardId: card.id,
+    sectionIndex,
+    violations,
+    permitted: decide(violations, () =>
+      hand.some((candidate) =>
+        SECTION_INDEXES.some(
+          (candidateSection) =>
+            violationsOf(clock, placements, candidate, candidateSection)
+              .length === 0,
+        ),
+      ),
+    ),
+  };
+}
+
+/**
+ * Violations d'une pose. Seule la pose face cachée est évaluée : la face ne
+ * change rien, le joueur connaît la valeur de sa carte.
+ */
+function violationsOf(
+  clock: ClockRules,
+  placements: readonly PublicPlacement[],
+  card: Card,
+  sectionIndex: number,
+): readonly Violation[] {
+  return evaluatePlacement(clock, placements, {
+    sectionIndex,
+    card,
+    faceUp: false,
+  });
+}
+
+/**
+ * Décision de l'ADR 0011, écrite à un seul endroit : une pose sans violation
+ * est permise ; une pose qui n'enfreint que des bornes connues l'est aussi
+ * quand aucune pose de la main n'est entièrement permise. Les contraintes de
+ * pose (firstPlacements) ne cèdent jamais.
+ *
+ * @param someFullyPermitted appelée seulement si la réponse en dépend
+ */
+function decide(
+  violations: readonly Violation[],
+  someFullyPermitted: () => boolean,
+): boolean {
+  if (violations.length === 0) {
+    return true;
+  }
+  return violations.every(isKnownBoundViolation) && !someFullyPermitted();
 }
