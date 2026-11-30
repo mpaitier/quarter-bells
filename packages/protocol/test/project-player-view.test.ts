@@ -31,6 +31,7 @@ const COMMON_KEYS = [
   "clockCount",
   "clockIndex",
   "host",
+  "maxBonusCandles",
   "phase",
   "turnOrder",
   "viewer",
@@ -60,6 +61,7 @@ describe("projectPlayerView", () => {
         chapterNumber: 1,
         clockIndex: 0,
         clockCount: 4,
+        maxBonusCandles: 3,
       });
       expect(view.clock).toBe(CHAPTER_1.clocks[0]);
     });
@@ -126,7 +128,6 @@ describe("projectPlayerView", () => {
         currentPlayer: "ana",
         startSection: game.trial.startSection,
         candles: game.trial.candles,
-        maxBonusCandles: game.trial.maxBonusCandles,
         placements: [],
       });
     });
@@ -252,7 +253,6 @@ describe("projectPlayerView", () => {
         expect(view.trial).toEqual({
           startSection: game.trial.startSection,
           candles: game.trial.candles,
-          maxBonusCandles: game.trial.maxBonusCandles,
           resolution: game.trial.resolution,
           bonusCandlesAfter: game.trial.bonusCandlesAfter,
         });
