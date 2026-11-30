@@ -96,7 +96,7 @@ stateDiagram-v2
 
 - **Les commandes refusées.** Une commande invalide dans l'état courant (poser une carte pendant la Discussion, une décision d'hôte envoyée par un autre joueur) est rejetée sans changer l'état.
 - **La présence des joueurs.** Les vérifications d'inactivité sont gérées au niveau de la salle (voir [le cycle de vie d'une salle](lobby-state.md)).
-- **La distribution et la Résolution.** Elles sont instantanées. Quand le dernier joueur se déclare prêt, les cartes sont distribuées dans la même commande et la partie passe directement à `Placement`. La dernière carte posée déclenche l'évaluation et le passage direct à `Succeeded`, `Failed` ou `RunLost`. La distribution et la révélation section par section ne sont que des animations du client.
+- **La distribution et la Résolution.** Elles sont instantanées. Quand le dernier joueur se déclare prêt, les cartes sont distribuées dans la même commande et la partie passe directement à `Placement`. La dernière carte posée déclenche l'évaluation et le passage direct à `Succeeded`, `Failed` ou `RunLost`. La distribution n'est qu'une animation du client. La révélation, elle, avance section par section quand tous les joueurs sont prêts ; les décisions de l'hôte, sauf « arrêter », attendent qu'elle soit finie ([ADR 0021](../adr/0021-reveler-la-resolution-au-rythme-du-groupe.md)).
 - **Les déconnexions hors du tour du joueur.** Un joueur déconnecté pendant la Discussion ou pendant le tour d'un autre ne met pas la partie en pause. Elle ne s'arrête que quand son tour arrive.
 
 ## Dans le code

@@ -55,6 +55,7 @@ Point d'entrée de la documentation. À ouvrir en premier en revenant sur le pro
 | [0018](adr/0018-le-nombre-de-cartes-est-une-borne-connue.md)   | Le nombre de cartes est une borne connue   | Accepté                    |
 | [0019](adr/0019-sans-guidage-le-joueur-est-libre.md)           | Sans guidage, le joueur est libre          | Accepté                    |
 | [0020](adr/0020-fixer-l-ordre-de-passage-avant-la-partie.md)   | Fixer l'ordre de passage avant la partie   | Accepté                    |
+| [0021](adr/0021-reveler-la-resolution-au-rythme-du-groupe.md)  | Révéler la Résolution au rythme du groupe  | Accepté                    |
 
 Nouveau ADR : partir de [template.md](adr/template.md).
 
