@@ -45,14 +45,15 @@ export function describeRejection(
 
 /**
  * Une violation : la règle, puis la section concernée. Seules maxSum,
- * sumInRange et firstPlacements arrivent pendant la Pose ; les autres
- * n'apparaissent qu'à la Résolution, avec la même phrase générique.
+ * sumInRange, exactCardCount et firstPlacements arrivent pendant la Pose ;
+ * les autres n'apparaissent qu'à la Résolution, avec une phrase générique.
  */
 function describeViolation(intl: IntlShape, violation: Violation): string {
   const hour = sectionHour(violation.section);
   switch (violation.kind) {
     case "maxSum":
     case "sumInRange":
+    case "exactCardCount":
     case "firstPlacements":
       return intl.formatMessage(
         { id: "rejection.violation" },
@@ -62,7 +63,6 @@ function describeViolation(intl: IntlShape, violation: Violation): string {
         },
       );
     case "minCardCount":
-    case "exactCardCount":
     case "ascendingOrder":
       return intl.formatMessage({ id: "rejection.otherViolation" }, { hour });
   }

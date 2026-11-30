@@ -200,7 +200,7 @@ describe("PlacementScreen", () => {
       ).toBeInTheDocument();
     });
 
-    it("disables the face-up option without a candle", () => {
+    it("hides the face-up option without a candle", () => {
       const view = anaView();
       renderPlacement({
         ...view,
@@ -210,10 +210,11 @@ describe("PlacementScreen", () => {
         },
       });
 
-      const faceUp = screen.getByRole("checkbox", {
-        name: "Poser face visible (1 bougie)",
-      });
-      expect(faceUp).toBeDisabled();
+      expect(
+        screen.queryByRole("checkbox", {
+          name: "Poser face visible (1 bougie)",
+        }),
+      ).not.toBeInTheDocument();
       expect(
         screen.getByText("Plus de bougie sur 3, dont 1 bonus"),
       ).toBeInTheDocument();
@@ -304,17 +305,6 @@ describe("PlacementScreen", () => {
       );
       expect(firstCard()).not.toHaveClass("playing-card--glowing");
     });
-  });
-
-  it("turns the guidance off from the screen", () => {
-    renderPlacement(anaView());
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: "Guidage des poses" }),
-    );
-    fireEvent.click(firstCard());
-    expect(
-      screen.queryAllByRole("button", { name: /pose interdite$/ }),
-    ).toHaveLength(0);
   });
 
   describe("when it is another player's turn", () => {

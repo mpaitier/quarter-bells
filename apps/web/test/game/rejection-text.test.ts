@@ -31,8 +31,25 @@ describe("describeRejection", () => {
     );
   });
 
+  it("names a card count exceeded during the Placement", () => {
+    expect(
+      describeRejection(intl, {
+        reason: "ruleViolation",
+        violations: [
+          {
+            kind: "exactCardCount",
+            params: { count: 2 },
+            section: 4,
+            cardCount: 3,
+          },
+        ],
+      }),
+    ).toBe(
+      "Pose refusée : Exactement 2 cartes devant cette section (section de 8 h).",
+    );
+  });
+
   it.each<Violation>([
-    { kind: "exactCardCount", params: { count: 2 }, section: 4, cardCount: 3 },
     { kind: "minCardCount", params: { min: 1 }, section: 4, cardCount: 0 },
     {
       kind: "ascendingOrder",

@@ -1,6 +1,7 @@
 import { FormattedMessage } from "react-intl";
 
 import { usePlayerView } from "../gateway/use-game-gateway";
+import { SettingsPanel } from "../settings/settings-panel";
 import { PhaseScreen } from "./phase-screen";
 import { PlacementScreen } from "./placement-screen";
 
@@ -17,9 +18,14 @@ export function GameScreen() {
       </p>
     );
   }
-  return view.phase === "placement" ? (
-    <PlacementScreen view={view} />
-  ) : (
-    <PhaseScreen view={view} />
+  return (
+    <>
+      <SettingsPanel />
+      {view.phase === "placement" ? (
+        <PlacementScreen view={view} />
+      ) : (
+        <PhaseScreen view={view} />
+      )}
+    </>
   );
 }

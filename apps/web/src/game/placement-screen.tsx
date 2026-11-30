@@ -37,9 +37,8 @@ interface PlacementScreenProps {
 export function PlacementScreen({ view }: PlacementScreenProps) {
   const intl = useIntl();
   const send = useSendCommand();
-  const [{ guidance }, updateSettings] = useSettings();
+  const [{ guidance }] = useSettings();
   const faceUpId = useId();
-  const guidanceId = useId();
 
   const [selectedCardId, setSelectedCardId] = useState<CardId | undefined>();
   const [faceUp, setFaceUp] = useState(false);
@@ -139,34 +138,27 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
               },
             )}
           </p>
-          <label htmlFor={faceUpId}>
-            <input
-              id={faceUpId}
-              type="checkbox"
-              checked={faceUp && candlesLeft > 0}
-              disabled={!myTurn || candlesLeft === 0}
-              onChange={(event) => {
-                setFaceUp(event.target.checked);
-              }}
-            />
-            <FormattedMessage id="game.faceUp" />
-          </label>
+          {/* Sans bougie, l'option disparaît : il n'y a plus de choix à
+              faire, la carte se pose face cachée. */}
+          {candlesLeft === 0 ? null : (
+            <label htmlFor={faceUpId}>
+              <input
+                id={faceUpId}
+                type="checkbox"
+                checked={faceUp}
+                disabled={!myTurn}
+                onChange={(event) => {
+                  setFaceUp(event.target.checked);
+                }}
+              />
+              <FormattedMessage id="game.faceUp" />
+            </label>
+          )}
           {selected === undefined ? null : (
             <button type="button" onClick={cancel}>
               <FormattedMessage id="game.cancelSelection" />
             </button>
           )}
-          <label htmlFor={guidanceId}>
-            <input
-              id={guidanceId}
-              type="checkbox"
-              checked={guidance}
-              onChange={(event) => {
-                updateSettings({ guidance: event.target.checked });
-              }}
-            />
-            <FormattedMessage id="settings.guidance" />
-          </label>
         </div>
 
         <p className="game-screen__hint" role="status">

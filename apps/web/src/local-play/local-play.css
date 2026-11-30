@@ -1,6 +1,7 @@
 /* La partie locale occupe toute la fenêtre : sa barre d'outils, puis
    l'écran de jeu dans la hauteur qui reste. */
 .local-play {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;

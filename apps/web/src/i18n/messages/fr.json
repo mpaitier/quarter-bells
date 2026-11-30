@@ -74,5 +74,17 @@
   "rejection.trialOver": "L'épreuve est terminée.",
   "rejection.unknownPlayer": "Vous ne participez pas à cette partie.",
   "rejection.wrongPhase": "Cette action n'est pas possible maintenant.",
-  "rejection.notHost": "Seul l'hôte peut faire cela."
+  "rejection.notHost": "Seul l'hôte peut faire cela.",
+  "settings.title": "Paramètres",
+  "settings.guidance.help": "Signale les sections interdites pour la carte choisie, et après un refus, met en avant la règle et les cartes jouables.",
+  "settings.keyboard.title": "Commandes au clavier",
+  "settings.keyboard.move": "Passer d'une carte ou d'une section à l'autre (la main d'abord, puis l'horloge)",
+  "settings.keyboard.select": "Choisir la carte, puis la poser sur la section",
+  "settings.keyboard.cancel": "Annuler la sélection",
+  "settings.key.tab": "Tab",
+  "settings.key.shiftTab": "Maj + Tab",
+  "settings.key.enter": "Entrée",
+  "settings.key.space": "Espace",
+  "settings.key.escape": "Échap",
+  "settings.key.or": " ou "
 }
