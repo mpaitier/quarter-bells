@@ -121,3 +121,19 @@ export function sectionWedgePath(index: number): string {
     "Z",
   ].join(" ");
 }
+
+/** Écart entre le centre de la pile de cartes et celui de la somme. */
+const SUM_OFFSET = 9;
+
+/**
+ * Centre de la somme d'une section, à côté de sa pile de cartes : au-dessus
+ * pour les sections du haut du cadran, en dessous pour celles du bas. Elle
+ * ne recouvre ainsi jamais la pile, même large, ni le cadran.
+ */
+export function sumAnchor(index: number): Point {
+  const cards = cardsAnchor(index);
+  return {
+    x: cards.x,
+    y: cards.y + (cards.y < CENTER.y ? -SUM_OFFSET : SUM_OFFSET),
+  };
+}

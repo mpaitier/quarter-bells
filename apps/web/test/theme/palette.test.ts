@@ -94,6 +94,8 @@ describe("palette", () => {
     ["creme", "bleu-nuit", "page text, rule labels"],
     ["bleu-nuit", "creme", "card values"],
     ["laiton", "bleu-nuit", "title of the hand whose turn it is"],
+    ["creme", "vert", "sum of a section in ascending order"],
+    ["creme", "rouge", "sum of a section out of order"],
   ])("keeps %s text on %s readable (%s)", (text, background) => {
     expect(contrast(color(text), color(background))).toBeGreaterThanOrEqual(
       4.5,

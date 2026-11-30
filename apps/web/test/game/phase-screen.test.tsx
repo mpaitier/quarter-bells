@@ -105,6 +105,9 @@ describe("PhaseScreen", () => {
     expect(screen.getAllByRole("img", { name: /face visible$/ })).toHaveLength(
       12,
     );
+    expect(
+      screen.getAllByRole("img", { name: /^Somme de la section/ }),
+    ).toHaveLength(6);
     fireEvent.click(screen.getByRole("button", { name: "Retenter l'horloge" }));
     expect(gateway.send).toHaveBeenCalledWith({ type: "retry" });
   });

@@ -15,6 +15,7 @@ import {
   sectionHour,
   sectionWedgePath,
   separatorAngles,
+  sumAnchor,
 } from "./clock-geometry";
 import { CARD_WIDTH } from "../cards/card-art";
 import { PlacedCardIcon } from "./placed-card-icon";
@@ -54,6 +55,19 @@ interface ClockFaceProps {
   readonly forbiddenSections?: ReadonlySet<number>;
   /** Règles mises en avant après un refus (clés de rule-keys.ts). */
   readonly highlightedRules?: ReadonlySet<string>;
+  /**
+   * Somme de chaque section, une fois toutes les cartes révélées
+   * (F-JEU-12). Absente pendant la Pose : les cartes cachées n'ont pas de
+   * valeur publique.
+   */
+  readonly sectionSums?: ReadonlyMap<number, SectionSum>;
+}
+
+/** Somme d'une section à la Résolution. */
+export interface SectionSum {
+  readonly value: number;
+  /** La section respecte l'ordre croissant depuis la section précédente. */
+  readonly ascending: boolean;
 }
 
 const NO_SECTIONS: ReadonlySet<number> = new Set();
@@ -78,6 +92,7 @@ export function ClockFace({
   onSelectSection,
   forbiddenSections = NO_SECTIONS,
   highlightedRules = NO_RULES,
+  sectionSums,
 }: ClockFaceProps) {
   const intl = useIntl();
   const clockRules = describeClockRules(intl, clock.noMaxSum, clock.clockRules);
@@ -128,6 +143,7 @@ export function ClockFace({
         const cards = placements.filter(
           (placed) => placed.sectionIndex === section.index,
         );
+        const sum = sectionSums?.get(section.index);
         return (
           <g
             key={section.index}
@@ -177,6 +193,9 @@ export function ClockFace({
                 />
               ))}
             </g>
+            {sum === undefined ? null : (
+              <SumBadge sectionIndex={section.index} sum={sum} />
+            )}
             {onSelectSection === undefined ? null : (
               <SectionTarget
                 sectionIndex={section.index}
@@ -265,5 +284,50 @@ function SectionTarget({
     >
       <title>{[label, ...rules].join("\n")}</title>
     </path>
+  );
+}
+
+/** Taille de la pastille de somme, dans le repère du viewBox. */
+const SUM_WIDTH = 9;
+const SUM_HEIGHT = 6;
+
+interface SumBadgeProps {
+  readonly sectionIndex: number;
+  readonly sum: SectionSum;
+}
+
+/**
+ * Somme d'une section, à côté de sa pile de cartes. Verte si l'ordre
+ * croissant est respecté, rouge sinon (F-JEU-12) ; le contour en pointillé
+ * et le nom accessible disent la même chose sans la couleur (NF-ACC-01).
+ */
+function SumBadge({ sectionIndex, sum }: SumBadgeProps) {
+  const intl = useIntl();
+  const at = sumAnchor(sectionIndex);
+  const label = intl.formatMessage(
+    { id: sum.ascending ? "clock.sum.ascending" : "clock.sum.descending" },
+    { value: sum.value },
+  );
+  const className = sum.ascending
+    ? "section-sum section-sum--ascending"
+    : "section-sum section-sum--descending";
+  const transform = `translate(${String(at.x)} ${String(at.y)})`;
+  return (
+    <g
+      className={className}
+      transform={transform}
+      role="img"
+      aria-label={label}
+    >
+      <title>{label}</title>
+      <rect
+        x={-SUM_WIDTH / 2}
+        y={-SUM_HEIGHT / 2}
+        width={SUM_WIDTH}
+        height={SUM_HEIGHT}
+        rx={3}
+      />
+      <text dominantBaseline="central">{sum.value}</text>
+    </g>
   );
 }

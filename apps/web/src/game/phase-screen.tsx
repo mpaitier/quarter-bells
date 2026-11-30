@@ -5,7 +5,7 @@ import type {
 } from "@quarter-bells/protocol";
 import { FormattedMessage, useIntl } from "react-intl";
 
-import { ClockFace } from "../clock/clock-face";
+import { ClockFace, type SectionSum } from "../clock/clock-face";
 import { useSendCommand } from "../gateway/use-game-gateway";
 import "./game-screen.css";
 
@@ -89,6 +89,9 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
               : view.clock.defaultStartSection
           }
           placements={"trial" in view ? revealed(view.trial.resolution) : []}
+          {...("trial" in view
+            ? { sectionSums: sumsOf(view.trial.resolution) }
+            : {})}
         />
       </div>
     </div>
@@ -109,6 +112,18 @@ function revealed(
       faceUp: true,
       card: { family: placed.card.family, value: placed.card.value },
     })),
+  );
+}
+
+/** Somme et ordre de chaque section, tels que la Résolution les a calculés. */
+function sumsOf(
+  resolution: ResolvedTrialView["resolution"],
+): ReadonlyMap<number, SectionSum> {
+  return new Map(
+    resolution.sections.map((section) => [
+      section.section,
+      { value: section.value, ascending: section.ascending },
+    ]),
   );
 }
 

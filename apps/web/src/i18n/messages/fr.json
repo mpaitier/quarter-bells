@@ -90,5 +90,7 @@
   "handoff.title": "Au tour de {player}",
   "handoff.instructions": "Passez l'appareil à {player}. Les autres joueurs ne regardent pas l'écran pendant que {player} pose sa carte.",
   "handoff.reveal": "Je suis {player}, afficher ma main",
-  "local.testMode": "Mode test : tous les joueurs sur le même écran"
+  "local.testMode": "Mode test : tous les joueurs sur le même écran",
+  "clock.sum.ascending": "Somme de la section : {value}, dans l'ordre croissant",
+  "clock.sum.descending": "Somme de la section : {value}, plus petite que la section précédente"
 }

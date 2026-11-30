@@ -10,6 +10,7 @@ import {
   rowOffset,
   rulePosition,
   sectionWedgePath,
+  sumAnchor,
   sectionCenterAngle,
   sectionHour,
   separatorAngles,
@@ -96,5 +97,11 @@ describe("clock geometry", () => {
     expect(sectionWedgePath(0)).toBe(
       `M 60 60 L ${String(start.x)} ${String(start.y)} A 34 34 0 0 1 ${String(end.x)} ${String(end.y)} Z`,
     );
+  });
+
+  it("puts the sum above the cards in the top half, below in the bottom half", () => {
+    expect(sumAnchor(0).y).toBeLessThan(cardsAnchor(0).y);
+    expect(sumAnchor(3).y).toBeGreaterThan(cardsAnchor(3).y);
+    expect(sumAnchor(1).x).toBe(cardsAnchor(1).x);
   });
 });
