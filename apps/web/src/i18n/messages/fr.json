@@ -86,5 +86,9 @@
   "settings.key.enter": "Entrée",
   "settings.key.space": "Espace",
   "settings.key.escape": "Échap",
-  "settings.key.or": " ou "
+  "settings.key.or": " ou ",
+  "handoff.title": "Au tour de {player}",
+  "handoff.instructions": "Passez l'appareil à {player}. Les autres joueurs ne regardent pas l'écran pendant que {player} pose sa carte.",
+  "handoff.reveal": "Je suis {player}, afficher ma main",
+  "local.testMode": "Mode test : tous les joueurs sur le même écran"
 }
