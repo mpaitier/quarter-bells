@@ -1,6 +1,6 @@
 import type { PlacementView } from "@quarter-bells/protocol";
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PlacementScreen } from "../../src/game/placement-screen";
 import { GameGatewayProvider } from "../../src/gateway/game-gateway-provider";
@@ -203,6 +203,36 @@ describe("PlacementScreen", () => {
       fireEvent.click(firstCard());
       fireEvent.keyDown(firstCard(), { key: "Tab" });
       expect(firstCard()).toHaveAttribute("aria-pressed", "true");
+    });
+  });
+
+  describe("dealing (F-JEU-02)", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    const step = (name: string) =>
+      within(
+        screen.getByRole("list", { name: "Phases de l'épreuve" }),
+      ).getByText(name);
+
+    it("deals the cards, then moves on to the Placement", () => {
+      vi.useFakeTimers();
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+      renderPlacement(anaView());
+
+      expect(step("Distribution")).toHaveAttribute("aria-current", "step");
+      act(() => {
+        vi.advanceTimersByTime(1300);
+      });
+      expect(step("Pose")).toHaveAttribute("aria-current", "step");
+    });
+
+    it("does not deal when the system asks for reduced motion", () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
+      renderPlacement(anaView());
+      expect(step("Pose")).toHaveAttribute("aria-current", "step");
     });
   });
 

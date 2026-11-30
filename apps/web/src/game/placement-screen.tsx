@@ -1,6 +1,6 @@
 import type { CommandRejection, PlacementView } from "@quarter-bells/protocol";
 import { availableCandles, type CardId } from "@quarter-bells/rules";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
 import { CandleTrack } from "../candles/candle-track";
@@ -13,6 +13,7 @@ import {
   useCommandRejected,
   useSendCommand,
 } from "../gateway/use-game-gateway";
+import { prefersReducedMotion } from "../motion/prefers-reduced-motion";
 import { useSettings } from "../settings/use-settings";
 import { PhaseSteps } from "./phase-steps";
 import { forbiddenSections, playableCards } from "./placement-guidance";
@@ -40,6 +41,7 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
 
   const [selectedCardId, setSelectedCardId] = useState<CardId | undefined>();
   const [faceUp, setFaceUp] = useState(false);
+  const dealing = useDealing(view.trial.placements.length === 0);
   const [rejection, setRejection] = useState<CommandRejection | undefined>();
 
   const { trial, viewer } = view;
@@ -109,8 +111,15 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
 
   return (
     // Échap annule la sélection où que soit le focus dans l'écran.
-    <div className="game-screen game-screen--placement" onKeyDown={onKeyDown}>
-      <PhaseSteps current="placement" />
+    <div
+      className={
+        dealing
+          ? "game-screen game-screen--placement game-screen--dealing"
+          : "game-screen game-screen--placement"
+      }
+      onKeyDown={onKeyDown}
+    >
+      <PhaseSteps current={dealing ? "dealing" : "placement"} />
 
       <p className="game-screen__turn" role="status">
         {intl.formatMessage(
@@ -191,4 +200,32 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
       </div>
     </div>
   );
+}
+
+/** Durée de l'animation de distribution, en millisecondes (game-screen.css). */
+const DEAL_DURATION = 1300;
+
+/**
+ * Distribution (F-JEU-02) : au début de la Pose, les cartes arrivent dans
+ * les mains, puis l'écran passe à la Pose. Seulement avant la première pose
+ * (un joueur qui prend l'appareil en cours de Pose ne revoit pas la
+ * distribution) et sans animation si le système demande de réduire les
+ * mouvements.
+ */
+function useDealing(start: boolean): boolean {
+  const [dealing, setDealing] = useState(
+    () => start && !prefersReducedMotion(),
+  );
+  useEffect(() => {
+    if (!dealing) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setDealing(false);
+    }, DEAL_DURATION);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [dealing]);
+  return dealing;
 }

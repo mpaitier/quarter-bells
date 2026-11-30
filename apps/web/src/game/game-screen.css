@@ -201,3 +201,55 @@
     animation: none;
   }
 }
+
+/* Distribution (F-JEU-02) : les cartes partent du centre de la table et
+   arrivent une à une dans les mains. 6 cartes au plus par main : la
+   dernière arrive à 0,5 s + 0,8 s, la durée de DEAL_DURATION. */
+.game-screen--dealing .hand__cards > li {
+  animation: deal-card 0.5s ease-out both;
+}
+
+.game-screen--dealing .hand--own .hand__cards > li {
+  --deal-from: -40vh;
+}
+
+.game-screen--dealing .hand--other .hand__cards > li {
+  --deal-from: 40vh;
+}
+
+.game-screen--dealing .hand__cards > li:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.game-screen--dealing .hand__cards > li:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.game-screen--dealing .hand__cards > li:nth-child(4) {
+  animation-delay: 0.48s;
+}
+
+.game-screen--dealing .hand__cards > li:nth-child(5) {
+  animation-delay: 0.64s;
+}
+
+.game-screen--dealing .hand__cards > li:nth-child(6) {
+  animation-delay: 0.8s;
+}
+
+@keyframes deal-card {
+  from {
+    opacity: 0;
+    transform: translateY(var(--deal-from, 0)) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen--dealing .hand__cards > li {
+    animation: none;
+  }
+}

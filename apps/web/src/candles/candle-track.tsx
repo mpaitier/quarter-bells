@@ -3,7 +3,7 @@ import { useIntl } from "react-intl";
 
 import { CandleIcon } from "./candle-icon";
 import { candleSlots, type CandleCounts } from "./candle-slots";
-import { prefersReducedMotion } from "./prefers-reduced-motion";
+import { prefersReducedMotion } from "../motion/prefers-reduced-motion";
 import "./candles.css";
 
 interface CandleTrackProps extends CandleCounts {
