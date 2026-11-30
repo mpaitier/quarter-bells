@@ -87,9 +87,12 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
       type: "placeCard",
       cardId,
       sectionIndex,
-      // Sans bougie, la case est désactivée : on ne garde pas un choix
-      // devenu impossible.
+      // Sans bougie, la case disparaît : on ne garde pas un choix devenu
+      // impossible.
       faceUp: faceUp && candlesLeft > 0,
+      // Sans guidage, le joueur est libre de franchir une borne connue
+      // (ADR 0019).
+      guided: guidance,
     });
   }
 

@@ -338,6 +338,30 @@ describe("applyTrialAction / placeCard", () => {
       });
     });
 
+    // ADR 0019 : guidage désactivé, les bornes connues ne refusent plus.
+    describe("when the player has turned the guidance off", () => {
+      it("accepts a placement over a known bound", () => {
+        const trial = afterTwentyOne([]);
+        const result = applyTrialAction(trial, {
+          ...place(trial, "eternity", 5, 1),
+          ignoreKnownBounds: true,
+        });
+        expect(result.accepted).toBe(true);
+      });
+
+      it("still rejects a placement that breaks a placement constraint", () => {
+        const trial = afterTwentyOne(thirdPlacementOnSection1);
+        const result = applyTrialAction(trial, {
+          ...place(trial, "eternity", 5, 3),
+          ignoreKnownBounds: true,
+        });
+        expect(result).toMatchObject({
+          accepted: false,
+          rejection: { reason: "ruleViolation" },
+        });
+      });
+    });
+
     describe("when the placement is required on that section", () => {
       // La 3e pose doit aller en section 1, et aucune carte de cleo n'y
       // tient sous 24 : aucune pose n'est entièrement permise.

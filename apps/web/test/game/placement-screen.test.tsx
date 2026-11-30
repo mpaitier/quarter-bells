@@ -117,7 +117,19 @@ describe("PlacementScreen", () => {
         cardId: anaView().trial.ownSeat.hand[0]?.id,
         sectionIndex: 2,
         faceUp: false,
+        guided: true,
       });
+    });
+
+    it("lets an unguided player cross a known bound (ADR 0019)", () => {
+      const { gateway } = renderPlacement(anaView(), { guidance: false });
+      fireEvent.click(firstCard());
+
+      fireEvent.click(section(/^Poser devant la section de 2 h$/));
+
+      expect(gateway.send).toHaveBeenCalledWith(
+        expect.objectContaining({ sectionIndex: 1, guided: false }),
+      );
     });
 
     it("places it face up when asked, spending a candle", () => {

@@ -88,6 +88,10 @@ export function listPlacementOptions(
  * jusqu'à en trouver une entièrement permise. Évaluer toute la main à chaque
  * pose multipliait le coût d'une action par le nombre d'options (jusqu'à 36).
  *
+ * Avec `ignoreKnownBounds` (guidage désactivé par le joueur, ADR 0019), les
+ * bornes connues ne refusent plus rien : seules les contraintes de pose
+ * comptent, et le reste de la main n'a pas à être évalué.
+ *
  * Interne au paquet : le client a besoin de toutes les options pour guider
  * le joueur, il appelle listPlacementOptions.
  */
@@ -97,8 +101,17 @@ export function evaluatePlacementOption(
   hand: readonly Card[],
   card: Card,
   sectionIndex: number,
+  { ignoreKnownBounds = false }: { readonly ignoreKnownBounds?: boolean } = {},
 ): PlacementOption {
   const violations = violationsOf(clock, placements, card, sectionIndex);
+  if (ignoreKnownBounds) {
+    return {
+      cardId: card.id,
+      sectionIndex,
+      violations,
+      permitted: violations.every(isKnownBoundViolation),
+    };
+  }
   return {
     cardId: card.id,
     sectionIndex,

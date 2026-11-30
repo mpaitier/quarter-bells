@@ -76,7 +76,7 @@
   "rejection.wrongPhase": "Cette action n'est pas possible maintenant.",
   "rejection.notHost": "Seul l'hôte peut faire cela.",
   "settings.title": "Paramètres",
-  "settings.guidance.help": "Signale les sections interdites pour la carte choisie, et après un refus, met en avant la règle et les cartes jouables.",
+  "settings.guidance.help": "Signale les sections interdites pour la carte choisie et refuse une pose qui dépasserait une limite connue ; après un refus, met en avant la règle et les cartes jouables. Désactivé, vous êtes libre de dépasser ces limites, mais les poses imposées par l'horloge restent obligatoires.",
   "settings.keyboard.title": "Commandes au clavier",
   "settings.keyboard.move": "Passer d'une carte ou d'une section à l'autre (la main d'abord, puis l'horloge)",
   "settings.keyboard.select": "Choisir la carte, puis la poser sur la section",
