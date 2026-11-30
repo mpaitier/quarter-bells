@@ -33,5 +33,6 @@
   "hand.own.label": "Votre main",
   "hand.own.reserve": "Votre réserve",
   "hand.other.label": "Main de {player}",
-  "hand.other.reserve": "Réserve de {player}"
+  "hand.other.reserve": "Réserve de {player}",
+  "workbench.players": "Joueurs"
 }

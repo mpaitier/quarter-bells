@@ -1,37 +1,48 @@
-// Mains d'exemple pour l'atelier : une partie à 2 (avec réserves) vue par
-// ana, et la main d'un troisième joueur. Elles ne viennent d'aucune vraie
-// distribution et disparaîtront avec l'atelier.
+// Mains d'exemple pour l'atelier : une vraie distribution du moteur, avec
+// une graine fixe, vue par le premier joueur. Le nombre de cartes suit donc
+// les règles : 4 en main et 2 en réserve à 2 joueurs, 4 à 3 joueurs, 3 à 4.
+// Disparaîtra avec l'atelier.
 
 import type { OtherSeat, OwnSeat } from "@quarter-bells/protocol";
-import { toCardId } from "@quarter-bells/rules";
+import {
+  createSeededRng,
+  dealTrialCards,
+  type PlayerCount,
+} from "@quarter-bells/rules";
 
-export const SAMPLE_OWN_SEAT: OwnSeat = {
-  player: "ana",
-  hand: [
-    { id: toCardId("sample-1"), family: "instant", value: 3 },
-    { id: toCardId("sample-2"), family: "eternity", value: 11 },
-    { id: toCardId("sample-3"), family: "instant", value: 8 },
-    { id: toCardId("sample-4"), family: "eternity", value: 1 },
-  ],
-  reserve: [
-    { id: toCardId("sample-5"), family: "eternity" },
-    { id: toCardId("sample-6"), family: "instant" },
-  ],
-};
+/** Graine des mains d'exemple : la même distribution à chaque affichage. */
+const SAMPLE_SEED = 2026;
 
-export const SAMPLE_OTHER_SEATS: readonly OtherSeat[] = [
-  {
-    player: "ben",
-    hand: [
-      { family: "instant" },
-      { family: "instant" },
-      { family: "eternity" },
-    ],
-    reserve: [{ family: "eternity" }, { family: "instant" }],
-  },
-  {
-    player: "cleo",
-    hand: [{ family: "eternity" }, { family: "eternity" }],
-    reserve: [],
-  },
-];
+const SAMPLE_PLAYERS = ["ana", "ben", "cleo", "dan"] as const;
+
+/** Les sièges d'une table d'exemple, vus par ana. */
+export interface SampleTable {
+  readonly ownSeat: OwnSeat;
+  readonly otherSeats: readonly OtherSeat[];
+}
+
+export function sampleTable(playerCount: PlayerCount): SampleTable {
+  const [own, ...others] = dealTrialCards(
+    playerCount,
+    createSeededRng(SAMPLE_SEED),
+  ).map((dealt, seat) => ({
+    player: SAMPLE_PLAYERS[seat] ?? "ana",
+    ...dealt,
+  }));
+  // dealTrialCards donne un lot par joueur, et il y a au moins 2 joueurs.
+  const ownDealt = own ?? { player: "ana", hand: [], reserve: [] };
+
+  return {
+    ownSeat: {
+      player: ownDealt.player,
+      hand: ownDealt.hand,
+      // Sa propre réserve : il ne connaît que les familles.
+      reserve: ownDealt.reserve.map(({ id, family }) => ({ id, family })),
+    },
+    otherSeats: others.map((dealt) => ({
+      player: dealt.player,
+      hand: dealt.hand.map(({ family }) => ({ family })),
+      reserve: dealt.reserve.map(({ family }) => ({ family })),
+    })),
+  };
+}
