@@ -1,10 +1,16 @@
 import type { CommandRejection, PlacementView } from "@quarter-bells/protocol";
-import { availableCandles, type CardId } from "@quarter-bells/rules";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import {
+  availableCandles,
+  type CardId,
+  type PlayerId,
+} from "@quarter-bells/rules";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
 import { CandleTrack } from "../candles/candle-track";
 import { describeHandCard } from "../cards/card-label";
+import { DealContext, type DealOrigin } from "../cards/deal-context";
+import { DEAL_FLIGHT } from "../cards/dealt-item";
 import { OtherHand } from "../cards/other-hand";
 import { OwnHand } from "../cards/own-hand";
 import { ClockFace } from "../clock/clock-face";
@@ -15,6 +21,8 @@ import {
 } from "../gateway/use-game-gateway";
 import { prefersReducedMotion } from "../motion/prefers-reduced-motion";
 import { useSettings } from "../settings/use-settings";
+import { DealDeck } from "./deal-deck";
+import { dealSequence, dealtCounts, type DealSeat } from "./deal-sequence";
 import { PhaseSteps } from "./phase-steps";
 import { forbiddenSections, playableCards } from "./placement-guidance";
 import { describeRejection } from "./rejection-text";
@@ -42,7 +50,21 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
 
   const [selectedCardId, setSelectedCardId] = useState<CardId | undefined>();
   const [faceUp, setFaceUp] = useState(false);
-  const dealing = useDealing(view.trial.placements.length === 0);
+  // Distribution (issue #40) : une carte à la fois, depuis le paquet.
+  const sequence = dealSequence(dealSeatsOf(view));
+  const dealStep = useDealing(
+    view.trial.placements.length === 0,
+    sequence.length,
+  );
+  const dealing = dealStep !== undefined;
+  const counts =
+    dealStep === undefined ? undefined : dealtCounts(sequence, dealStep);
+  const dealtFor = (player: PlayerId) =>
+    counts === undefined ? undefined : (counts.get(player) ?? NOTHING_DEALT);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const [dealOrigin] = useState<DealOrigin>(() => ({
+    origin: () => deckRef.current?.getBoundingClientRect(),
+  }));
   const [rejection, setRejection] = useState<CommandRejection | undefined>();
 
   const { trial, viewer } = view;
@@ -115,127 +137,165 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
         className="table-seat"
         style={{ left: String(left) + "%", top: String(top) + "%" }}
       >
-        <OtherHand seat={seat} active={seat.player === trial.currentPlayer} />
+        <OtherHand
+          seat={seat}
+          active={seat.player === trial.currentPlayer}
+          dealt={dealtFor(seat.player)}
+        />
       </div>
     );
   });
 
   return (
     // Échap annule la sélection où que soit le focus dans l'écran.
-    <div
-      className={
-        dealing
-          ? "game-screen game-screen--placement game-screen--dealing"
-          : "game-screen game-screen--placement"
-      }
-      onKeyDown={onKeyDown}
-    >
-      <PhaseSteps current={dealing ? "dealing" : "placement"} />
+    <DealContext value={dealing ? dealOrigin : undefined}>
+      <div
+        className={
+          dealing
+            ? "game-screen game-screen--placement game-screen--dealing"
+            : "game-screen game-screen--placement"
+        }
+        onKeyDown={onKeyDown}
+      >
+        <PhaseSteps current={dealing ? "dealing" : "placement"} />
 
-      <p className="game-screen__turn" role="status">
-        {intl.formatMessage(
-          { id: myTurn ? "game.turn.yours" : "game.turn.other" },
-          { player: trial.currentPlayer },
-        )}
-      </p>
-
-      <CandleTrack
-        base={trial.candles.base}
-        bonus={trial.candles.bonus}
-        spent={trial.candles.spent}
-        maxBonus={view.maxBonusCandles}
-        {...(myTurn && candlesLeft > 0
-          ? {
-              faceUp: {
-                active: faceUp,
-                onToggle: () => {
-                  setFaceUp((current) => !current);
-                },
-              },
-            }
-          : {})}
-      />
-
-      <div className="game-screen__own">
-        <OwnHand
-          seat={trial.ownSeat}
-          selectedCardId={selected?.id}
-          glowingCardIds={glowing}
-          {...(myTurn ? { onSelect: selectCard } : {})}
-        />
-
-        <div className="game-screen__controls">
-          {selected === undefined ? null : (
-            <button type="button" onClick={cancel}>
-              <FormattedMessage id="game.cancelSelection" />
-            </button>
+        <p className="game-screen__turn" role="status">
+          {intl.formatMessage(
+            { id: myTurn ? "game.turn.yours" : "game.turn.other" },
+            { player: trial.currentPlayer },
           )}
-        </div>
-
-        <p className="game-screen__hint" role="status">
-          {selected === undefined
-            ? intl.formatMessage({ id: "game.hint.chooseCard" })
-            : intl.formatMessage(
-                { id: "game.hint.chooseSection" },
-                {
-                  card: describeHandCard(intl, selected.family, selected.value),
-                },
-              )}
         </p>
 
-        {/* Zone toujours présente : un lecteur d'écran n'annonce un message
-            que si sa zone existait avant, et l'horloge ne saute pas quand
-            un refus s'affiche. */}
-        <p className="game-screen__rejection" role="alert">
-          {rejection === undefined ? null : describeRejection(intl, rejection)}
-        </p>
-      </div>
-
-      <div className="game-screen__table">
-        {otherSeats}
-        <ClockFace
-          clock={view.clock}
-          startSection={trial.startSection}
-          placements={trial.placements}
-          forbiddenSections={forbidden}
-          highlightedRules={highlighted}
-          {...(myTurn && selected !== undefined
+        <CandleTrack
+          base={trial.candles.base}
+          bonus={trial.candles.bonus}
+          spent={trial.candles.spent}
+          maxBonus={view.maxBonusCandles}
+          {...(myTurn && candlesLeft > 0
             ? {
-                onSelectSection: (sectionIndex: number) => {
-                  place(selected.id, sectionIndex);
+                faceUp: {
+                  active: faceUp,
+                  onToggle: () => {
+                    setFaceUp((current) => !current);
+                  },
                 },
               }
             : {})}
         />
+
+        <div className="game-screen__own">
+          <OwnHand
+            seat={trial.ownSeat}
+            selectedCardId={selected?.id}
+            glowingCardIds={glowing}
+            dealt={dealtFor(viewer)}
+            {...(myTurn && !dealing ? { onSelect: selectCard } : {})}
+          />
+
+          <div className="game-screen__controls">
+            {selected === undefined ? null : (
+              <button type="button" onClick={cancel}>
+                <FormattedMessage id="game.cancelSelection" />
+              </button>
+            )}
+          </div>
+
+          <p className="game-screen__hint" role="status">
+            {selected === undefined
+              ? intl.formatMessage({ id: "game.hint.chooseCard" })
+              : intl.formatMessage(
+                  { id: "game.hint.chooseSection" },
+                  {
+                    card: describeHandCard(
+                      intl,
+                      selected.family,
+                      selected.value,
+                    ),
+                  },
+                )}
+          </p>
+
+          {/* Zone toujours présente : un lecteur d'écran n'annonce un message
+            que si sa zone existait avant, et l'horloge ne saute pas quand
+            un refus s'affiche. */}
+          <p className="game-screen__rejection" role="alert">
+            {rejection === undefined
+              ? null
+              : describeRejection(intl, rejection)}
+          </p>
+        </div>
+
+        <div className="game-screen__table">
+          {otherSeats}
+          {dealStep === undefined ? null : (
+            <DealDeck ref={deckRef} remaining={sequence.length - dealStep} />
+          )}
+          <ClockFace
+            clock={view.clock}
+            startSection={trial.startSection}
+            placements={trial.placements}
+            forbiddenSections={forbidden}
+            highlightedRules={highlighted}
+            {...(myTurn && selected !== undefined
+              ? {
+                  onSelectSection: (sectionIndex: number) => {
+                    place(selected.id, sectionIndex);
+                  },
+                }
+              : {})}
+          />
+        </div>
       </div>
-    </div>
+    </DealContext>
   );
 }
 
-/** Durée de l'animation de distribution, en millisecondes (game-screen.css). */
-const DEAL_DURATION = 1300;
+/** Rien de reçu : la main d'un joueur avant sa première carte. */
+const NOTHING_DEALT = { hand: 0, reserve: 0 } as const;
+
+/** Temps entre deux cartes qui quittent le paquet, en millisecondes. */
+const DEAL_STEP = 220;
+
+/** Ce que reçoit chaque joueur, dans l'ordre de passage. */
+function dealSeatsOf(view: PlacementView): readonly DealSeat[] {
+  const { ownSeat, otherSeats } = view.trial;
+  const seats = [ownSeat, ...otherSeats];
+  return view.turnOrder.flatMap((player) => {
+    const seat = seats.find((candidate) => candidate.player === player);
+    return seat === undefined
+      ? []
+      : [{ player, hand: seat.hand.length, reserve: seat.reserve.length }];
+  });
+}
 
 /**
- * Distribution (F-JEU-02) : au début de la Pose, les cartes arrivent dans
- * les mains, puis l'écran passe à la Pose. Seulement avant la première pose
- * (un joueur qui prend l'appareil en cours de Pose ne revoit pas la
- * distribution) et sans animation si le système demande de réduire les
- * mouvements.
+ * Distribution (issue #40) : au début de la Pose, les cartes quittent le
+ * paquet une à une, puis l'écran passe à la Pose. Renvoie le nombre de
+ * cartes déjà données, ou undefined une fois la distribution finie.
+ *
+ * Seulement avant la première pose (un joueur qui prend l'appareil en cours
+ * de Pose ne revoit pas la distribution), et pas du tout si le système
+ * demande de réduire les mouvements.
  */
-function useDealing(start: boolean): boolean {
-  const [dealing, setDealing] = useState(
-    () => start && !prefersReducedMotion(),
+function useDealing(start: boolean, total: number): number | undefined {
+  const [step, setStep] = useState<number | undefined>(() =>
+    start && !prefersReducedMotion() ? 0 : undefined,
   );
   useEffect(() => {
-    if (!dealing) {
+    if (step === undefined) {
       return;
     }
-    const timer = setTimeout(() => {
-      setDealing(false);
-    }, DEAL_DURATION);
+    // Une carte de plus à chaque pas ; après la dernière, le temps de son
+    // trajet, et la Pose commence.
+    const timer = setTimeout(
+      () => {
+        setStep(step < total ? step + 1 : undefined);
+      },
+      step < total ? DEAL_STEP : DEAL_FLIGHT,
+    );
     return () => {
       clearTimeout(timer);
     };
-  }, [dealing]);
-  return dealing;
+  }, [step, total]);
+  return step;
 }

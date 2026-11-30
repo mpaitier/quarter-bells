@@ -185,3 +185,8 @@ button.playing-card:focus-visible {
   outline-offset: 4px;
   border-radius: 6px;
 }
+
+/* Place d'une carte pas encore distribuée : gardée, mais vide (issue #40). */
+.hand__slot--undealt {
+  visibility: hidden;
+}

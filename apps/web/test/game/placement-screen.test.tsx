@@ -217,16 +217,46 @@ describe("PlacementScreen", () => {
         screen.getByRole("list", { name: "Phases de l'épreuve" }),
       ).getByText(name);
 
-    it("deals the cards, then moves on to the Placement", () => {
+    it("deals one card at a time from the deck, in turn order", () => {
       vi.useFakeTimers();
       vi.stubGlobal("matchMedia", () => ({ matches: false }));
-      renderPlacement(anaView());
+      const view = anaView();
+      renderPlacement(view);
+      const dealtIn = (hand: HTMLElement) =>
+        hand.querySelectorAll("li:not(.hand__slot--undealt)").length;
+      const own = () => screen.getByRole("region", { name: "Votre main" });
+      const ben = () => screen.getByRole("region", { name: /^Main de ben/ });
+      const tick = () => {
+        act(() => {
+          vi.advanceTimersByTime(220);
+        });
+      };
 
       expect(step("Distribution")).toHaveAttribute("aria-current", "step");
+      expect(document.querySelector(".deal-deck")).not.toBeNull();
+      expect(dealtIn(own())).toBe(0);
+      // Pas de sélection tant que la main n'est pas complète.
+      expect(within(own()).queryAllByRole("button")).toHaveLength(0);
+
+      tick();
+      expect([dealtIn(own()), dealtIn(ben())]).toEqual([1, 0]);
+      tick();
+      expect([dealtIn(own()), dealtIn(ben())]).toEqual([1, 1]);
+      tick();
+      expect([dealtIn(own()), dealtIn(ben())]).toEqual([2, 1]);
+
+      // Les 9 cartes qui restent, puis le trajet de la dernière.
+      for (let card = 0; card < 9; card += 1) {
+        tick();
+      }
+      expect(step("Distribution")).toHaveAttribute("aria-current", "step");
       act(() => {
-        vi.advanceTimersByTime(1300);
+        vi.advanceTimersByTime(450);
       });
       expect(step("Pose")).toHaveAttribute("aria-current", "step");
+      expect(document.querySelector(".deal-deck")).toBeNull();
+      expect(document.querySelectorAll(".hand__slot--undealt")).toHaveLength(0);
+      expect(view.turnOrder).toEqual(["ana", "ben"]);
     });
 
     it("does not deal when the system asks for reduced motion", () => {
