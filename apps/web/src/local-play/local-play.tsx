@@ -3,18 +3,22 @@ import {
   PLAYER_COUNTS,
   isPlayerCount,
   type PlayerCount,
+  type PlayerId,
 } from "@quarter-bells/rules";
 import { useId, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
 import { GameScreen } from "../game/game-screen";
-import { LocalGame } from "../gateway/local/local-game";
-import { createLocalSetup } from "../gateway/local/local-setup";
+import { LocalGame, type LocalControls } from "../gateway/local/local-game";
+import { createLocalSetup, localPlayers } from "../gateway/local/local-setup";
+import { TurnOrderPicker } from "../turn-order/turn-order-picker";
 import "./local-play.css";
 
 interface LocalPlayProps {
   /** Graine de la première partie. Par défaut, tirée au hasard. */
   readonly initialSeed?: number;
+  /** Tirage au hasard de l'ordre de passage. Par défaut, Math.random. */
+  readonly random?: () => number;
 }
 
 /** Une graine au hasard pour une nouvelle partie locale. */
@@ -27,68 +31,88 @@ function randomSeed(): number {
  * Ce mode sert au développement et aux tests ; il n'est pas proposé aux
  * joueurs (roadmap.md).
  */
-export function LocalPlay({ initialSeed }: LocalPlayProps) {
+export function LocalPlay({
+  initialSeed,
+  random = Math.random,
+}: LocalPlayProps) {
   const intl = useIntl();
   const playersId = useId();
   const [playerCount, setPlayerCount] = useState<PlayerCount>(3);
   const [seed, setSeed] = useState(() => initialSeed ?? randomSeed());
-  const setup = createLocalSetup(playerCount, seed);
+  // Ordre de passage de la partie, choisi avant de la créer (ADR 0020).
+  const [turnOrder, setTurnOrder] = useState<readonly PlayerId[]>();
   // Nouvelle configuration : nouvelle partie, rien n'est repris.
   const gameKey = [playerCount, seed].join("-");
 
+  const toolbar = (controls?: LocalControls) => (
+    <div
+      className="local-play__toolbar"
+      role="toolbar"
+      aria-label={intl.formatMessage({ id: "local.toolbar" })}
+    >
+      {/* Le mode local n'est pas un mode de jeu : il sert au
+                développement et aux tests (roadmap.md, issue #38). */}
+      <p className="local-play__badge">
+        <FormattedMessage id="local.testMode" />
+      </p>
+      <label htmlFor={playersId}>
+        <FormattedMessage id="local.players" />
+      </label>
+      <select
+        id={playersId}
+        value={playerCount}
+        onChange={(event) => {
+          const count = Number(event.target.value);
+          if (isPlayerCount(count)) {
+            setPlayerCount(count);
+            setTurnOrder(undefined);
+          }
+        }}
+      >
+        {PLAYER_COUNTS.map((count) => (
+          <option key={count} value={count}>
+            {intl.formatNumber(count)}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        onClick={() => {
+          setSeed(randomSeed());
+          setTurnOrder(undefined);
+        }}
+      >
+        <FormattedMessage id="local.newGame" />
+      </button>
+      {controls?.inDiscussion === true ? (
+        <button type="button" onClick={controls.everyoneReady}>
+          <FormattedMessage id="local.everyoneReady" />
+        </button>
+      ) : null}
+    </div>
+  );
+
   return (
     <div className="local-play">
-      <LocalGame
-        key={gameKey}
-        setup={setup}
-        toolbar={({ inDiscussion, everyoneReady }) => (
-          <div
-            className="local-play__toolbar"
-            role="toolbar"
-            aria-label={intl.formatMessage({ id: "local.toolbar" })}
-          >
-            {/* Le mode local n'est pas un mode de jeu : il sert au
-                développement et aux tests (roadmap.md, issue #38). */}
-            <p className="local-play__badge">
-              <FormattedMessage id="local.testMode" />
-            </p>
-            <label htmlFor={playersId}>
-              <FormattedMessage id="local.players" />
-            </label>
-            <select
-              id={playersId}
-              value={playerCount}
-              onChange={(event) => {
-                const count = Number(event.target.value);
-                if (isPlayerCount(count)) {
-                  setPlayerCount(count);
-                }
-              }}
-            >
-              {PLAYER_COUNTS.map((count) => (
-                <option key={count} value={count}>
-                  {intl.formatNumber(count)}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => {
-                setSeed(randomSeed());
-              }}
-            >
-              <FormattedMessage id="local.newGame" />
-            </button>
-            {inDiscussion ? (
-              <button type="button" onClick={everyoneReady}>
-                <FormattedMessage id="local.everyoneReady" />
-              </button>
-            ) : null}
-          </div>
-        )}
-      >
-        <GameScreen />
-      </LocalGame>
+      {turnOrder === undefined ? (
+        <>
+          {toolbar()}
+          <TurnOrderPicker
+            key={gameKey}
+            players={localPlayers(playerCount)}
+            random={random}
+            onConfirm={setTurnOrder}
+          />
+        </>
+      ) : (
+        <LocalGame
+          key={gameKey}
+          setup={createLocalSetup(playerCount, seed, turnOrder)}
+          toolbar={toolbar}
+        >
+          <GameScreen />
+        </LocalGame>
+      )}
     </div>
   );
 }

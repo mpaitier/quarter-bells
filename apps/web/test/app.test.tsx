@@ -17,10 +17,10 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the local game by default", async () => {
+  it("shows the local game by default, from the turn order", () => {
     renderWithTranslations(<App />);
     expect(
-      await screen.findByRole("button", { name: "Passer à la discussion" }),
+      screen.getByRole("heading", { name: "Ordre de passage" }),
     ).toBeInTheDocument();
   });
 

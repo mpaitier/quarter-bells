@@ -102,5 +102,12 @@
   "failure.otherRule": "Section de {hour} h : règle non respectée ({rule}).",
   "candles.available": "{left, plural, =0 {Plus de bougie} one {# bougie disponible} other {# bougies disponibles}} sur {total}{bonus, plural, =0 {} one {, dont # bonus} other {, dont # bonus}}",
   "candles.bonus": "{bonus, plural, =0 {Aucune bougie bonus} one {# bougie bonus} other {# bougies bonus}} sur {max}",
-  "candles.bonusGained": "Bougie bonus gagnée : {bonus} sur {max}"
+  "candles.bonusGained": "Bougie bonus gagnée : {bonus} sur {max}",
+  "turnOrder.title": "Ordre de passage",
+  "turnOrder.empty": "—",
+  "turnOrder.question": "Qui joue en {rank, selectordinal, one {#er} other {#e}} ?",
+  "turnOrder.random": "Tirer au hasard",
+  "turnOrder.restart": "Recommencer",
+  "turnOrder.confirm": "Commencer la partie",
+  "turnOrder.randomSymbol": "?"
 }
