@@ -51,6 +51,10 @@ Les couleurs viennent de la palette de `packages/assets` (ADR 0013). `test/theme
 
 Les réglages du joueur (pour l'instant, le guidage des poses) sont gardés dans le `localStorage` du navigateur par `src/settings/`. Si le stockage manque ou échoue, les réglages par défaut s'appliquent et le jeu continue.
 
+### Bougies
+
+`src/candles/` dessine les bougies du groupe (issue #39, F-JEU-09 et F-JEU-14). `candle-slots.ts` calcule les emplacements : bougies de base, bougies bonus, puis emplacements de bonus vides jusqu'au maximum de la salle. Les bougies se dépensent de gauche à droite, si bien qu'une bougie bonus gagnée s'ajoute à droite sans toucher aux bougies dépensées. `CandleTrack` les montre en haut à gauche de l'écran, pendant la Pose (base et bonus) et autour (bonus seuls, les bases ne sont connues qu'à la distribution). Pas de texte visible : une phrase sert de nom au groupe pour les lecteurs d'écran. Pendant la Pose, au tour du joueur, la prochaine bougie à dépenser est le bouton « Poser face visible » : un halo ambre clignote pour inviter à cliquer, et reste fixe une fois la bougie choisie. Après un échec, la bougie gagnée part du centre de l'écran en grand puis rejoint sa place, sauf si le système demande de réduire les mouvements (NF-ACC-02). Les tracés sont provisoires : les dessins de l'issue #56 les remplaceront dans `CandleIcon`.
+
 ## Passerelle de jeu
 
 L'écran ne parle à la partie que par le port `GameGateway` (`src/gateway/game-gateway.ts`, [ADR 0017](../../docs/adr/0017-brancher-l-ecran-sur-une-passerelle-de-jeu.md)) : il envoie des commandes et reçoit la vue de son joueur.

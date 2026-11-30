@@ -51,6 +51,7 @@ export function projectPlayerView(game: Game, viewer: PlayerId): PlayerView {
     clockIndex: position.clockIndex,
     clockCount: clockCountOf(game),
     clock,
+    maxBonusCandles: setup.candleSettings.maxBonusCandles,
   };
 
   switch (game.phase) {
@@ -80,7 +81,6 @@ export function projectPlayerView(game: Game, viewer: PlayerId): PlayerView {
         trial: {
           startSection: trial.startSection,
           candles: trial.candles,
-          maxBonusCandles: trial.maxBonusCandles,
           resolution: trial.resolution,
           bonusCandlesAfter: trial.bonusCandlesAfter,
         },
@@ -125,7 +125,6 @@ function projectPlacingTrial(
       projectPlacement(placement, viewer),
     ),
     candles: trial.candles,
-    maxBonusCandles: trial.maxBonusCandles,
     currentPlayer: player,
     ownSeat: projectOwnSeat(ownSeat),
     otherSeats: trial.seats

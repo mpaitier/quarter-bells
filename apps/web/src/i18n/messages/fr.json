@@ -42,7 +42,6 @@
   "game.waiting": "Chargement de la partie…",
   "game.turn.yours": "À vous de poser, {player}",
   "game.turn.other": "Au tour de {player}",
-  "game.candles": "{left, plural, =0 {Plus de bougie} one {# bougie disponible} other {# bougies disponibles}} sur {total}{bonus, plural, =0 {} one {, dont # bonus} other {, dont # bonus}}",
   "game.faceUp": "Poser face visible (1 bougie)",
   "game.cancelSelection": "Annuler la sélection",
   "game.hint.chooseCard": "Choisissez une carte de votre main.",
@@ -100,5 +99,8 @@
   "failure.ascendingOrder": "Section de {hour} h : elle vaut {value}, moins que la section de {previousHour} h qui vaut {previousValue}.",
   "failure.maxSum": "Section de {hour} h : elle vaut {value}, plus que le maximum de {max}.",
   "failure.sumInRange": "Section de {hour} h : elle vaut {value}, alors qu'elle doit valoir entre {min} et {max}.",
-  "failure.otherRule": "Section de {hour} h : règle non respectée ({rule})."
+  "failure.otherRule": "Section de {hour} h : règle non respectée ({rule}).",
+  "candles.available": "{left, plural, =0 {Plus de bougie} one {# bougie disponible} other {# bougies disponibles}} sur {total}{bonus, plural, =0 {} one {, dont # bonus} other {, dont # bonus}}",
+  "candles.bonus": "{bonus, plural, =0 {Aucune bougie bonus} one {# bougie bonus} other {# bougies bonus}} sur {max}",
+  "candles.bonusGained": "Bougie bonus gagnée : {bonus} sur {max}"
 }

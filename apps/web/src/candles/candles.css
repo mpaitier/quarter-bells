@@ -1,0 +1,133 @@
+/* Bougies du groupe (F-JEU-09, F-JEU-14). Dessins provisoires : les PNG de
+   l'issue #56 prendront la place des tracés. */
+
+/* En haut à gauche de l'écran de jeu, en face du bouton des paramètres. */
+.candle-track {
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  z-index: 2;
+}
+
+.candle-track__slots {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Un espace sépare les bougies de base des bougies bonus. */
+.candle-track__slot:not(.candle-track__slot--bonus)
+  + .candle-track__slot--bonus {
+  margin-left: 0.5rem;
+}
+
+/* La bougie qui arrive passe au-dessus de tout le reste de l'écran. */
+.candle-track__slot--arriving {
+  position: relative;
+  z-index: 10;
+}
+
+/* La bougie à dépenser est un bouton : rien que le dessin et son halo. */
+.candle-track__toggle {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50% / 30%;
+  background: none;
+  cursor: pointer;
+  animation: candle-halo 1.2s ease-in-out infinite alternate;
+}
+
+.candle-track__toggle:focus-visible {
+  outline: 2px solid var(--color-creme);
+  outline-offset: 2px;
+}
+
+/* Choisie : halo fixe, la bougie sera dépensée à la prochaine pose. */
+.candle-track__toggle[aria-pressed="true"] {
+  animation: none;
+  filter: drop-shadow(0 0 6px var(--color-ambre))
+    drop-shadow(0 0 2px var(--color-ambre));
+}
+
+@keyframes candle-halo {
+  from {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  to {
+    filter: drop-shadow(0 0 3px var(--color-ambre))
+      drop-shadow(0 0 7px var(--color-ambre));
+  }
+}
+
+/* Sans mouvement : le halo reste visible, il ne clignote plus. */
+@media (prefers-reduced-motion: reduce) {
+  .candle-track__toggle {
+    animation: none;
+    filter: drop-shadow(0 0 3px var(--color-ambre));
+  }
+}
+
+.candle-icon {
+  display: block;
+  width: 1.5rem;
+  height: 3rem;
+  overflow: visible;
+}
+
+.candle-icon__flame {
+  fill: var(--color-ambre);
+  stroke: var(--color-bleu-nuit);
+  stroke-width: 0.4;
+}
+
+.candle-icon__wick {
+  stroke: var(--color-bleu-nuit);
+  stroke-width: 0.6;
+}
+
+.candle-icon__body {
+  stroke-width: 0.6;
+}
+
+.candle-icon--base .candle-icon__body {
+  fill: var(--color-creme);
+  stroke: var(--color-laiton);
+}
+
+.candle-icon--bonus .candle-icon__body {
+  fill: var(--color-violet);
+  stroke: var(--color-creme);
+}
+
+.candle-icon__smoke {
+  fill: none;
+  stroke: var(--color-ardoise);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+
+/* Trait clair puis trait sombre : le barré se voit sur la bougie comme sur
+   le fond. */
+.candle-icon__strike line {
+  stroke-linecap: round;
+}
+
+.candle-icon__strike line:first-child {
+  stroke: var(--color-creme);
+  stroke-width: 1.8;
+}
+
+.candle-icon__strike line:last-child {
+  stroke: var(--color-bleu-nuit);
+  stroke-width: 0.9;
+}
+
+.candle-icon__outline {
+  fill: none;
+  stroke: var(--color-creme);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.2 0.8;
+}

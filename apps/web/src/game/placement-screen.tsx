@@ -1,8 +1,9 @@
 import type { CommandRejection, PlacementView } from "@quarter-bells/protocol";
 import { availableCandles, type CardId } from "@quarter-bells/rules";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
+import { CandleTrack } from "../candles/candle-track";
 import { describeHandCard } from "../cards/card-label";
 import { OtherHand } from "../cards/other-hand";
 import { OwnHand } from "../cards/own-hand";
@@ -35,7 +36,6 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
   const intl = useIntl();
   const send = useSendCommand();
   const [{ guidance }] = useSettings();
-  const faceUpId = useId();
 
   const [selectedCardId, setSelectedCardId] = useState<CardId | undefined>();
   const [faceUp, setFaceUp] = useState(false);
@@ -44,7 +44,6 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
   const { trial, viewer } = view;
   const myTurn = trial.currentPlayer === viewer;
   const candlesLeft = availableCandles(trial.candles);
-  const candlesTotal = trial.candles.base + trial.candles.bonus;
   // Une carte posée quitte la main : la sélection s'efface d'elle-même.
   const selected = trial.ownSeat.hand.find(
     (card) => card.id === selectedCardId,
@@ -117,6 +116,23 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
         )}
       </p>
 
+      <CandleTrack
+        base={trial.candles.base}
+        bonus={trial.candles.bonus}
+        spent={trial.candles.spent}
+        maxBonus={view.maxBonusCandles}
+        {...(myTurn && candlesLeft > 0
+          ? {
+              faceUp: {
+                active: faceUp,
+                onToggle: () => {
+                  setFaceUp((current) => !current);
+                },
+              },
+            }
+          : {})}
+      />
+
       <div className="game-screen__others">{otherSeats}</div>
 
       <div className="game-screen__own">
@@ -128,32 +144,6 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
         />
 
         <div className="game-screen__controls">
-          <p className="game-screen__candles">
-            {intl.formatMessage(
-              { id: "game.candles" },
-              {
-                left: candlesLeft,
-                total: candlesTotal,
-                bonus: trial.candles.bonus,
-              },
-            )}
-          </p>
-          {/* Sans bougie, l'option disparaît : il n'y a plus de choix à
-              faire, la carte se pose face cachée. */}
-          {candlesLeft === 0 ? null : (
-            <label htmlFor={faceUpId}>
-              <input
-                id={faceUpId}
-                type="checkbox"
-                checked={faceUp}
-                disabled={!myTurn}
-                onChange={(event) => {
-                  setFaceUp(event.target.checked);
-                }}
-              />
-              <FormattedMessage id="game.faceUp" />
-            </label>
-          )}
           {selected === undefined ? null : (
             <button type="button" onClick={cancel}>
               <FormattedMessage id="game.cancelSelection" />

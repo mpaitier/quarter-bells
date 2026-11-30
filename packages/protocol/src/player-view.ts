@@ -63,7 +63,6 @@ export interface PlacingTrialView {
   /** Les poses acceptées, dans l'ordre : la position est le rang de pose. */
   readonly placements: readonly PlacedCard[];
   readonly candles: Candles;
-  readonly maxBonusCandles: number;
   /** Le joueur dont c'est le tour. */
   readonly currentPlayer: PlayerId;
   readonly ownSeat: OwnSeat;
@@ -78,7 +77,6 @@ export interface PlacingTrialView {
 export interface ResolvedTrialView {
   readonly startSection: number;
   readonly candles: Candles;
-  readonly maxBonusCandles: number;
   readonly resolution: ResolutionReport<TrialPlacement>;
   readonly bonusCandlesAfter: number;
 }
@@ -96,6 +94,12 @@ interface PlayerViewCommon {
   readonly clockCount: number;
   /** L'horloge en cours. Ses règles sont publiques. */
   readonly clock: Clock;
+  /**
+   * Nombre maximum de bougies bonus, option de la salle (F-LOB-11). Dans
+   * toutes les phases : l'interface montre en permanence les emplacements de
+   * bougies bonus, vides ou pleins (F-JEU-14).
+   */
+  readonly maxBonusCandles: number;
 }
 
 export interface AnnouncingView extends PlayerViewCommon {
