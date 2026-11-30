@@ -13,6 +13,7 @@ import {
   placeFirstInSection0,
   placement,
   play,
+  resolveLosing,
   succeedAt,
 } from "./support/games.js";
 
@@ -177,6 +178,44 @@ describe("placement", () => {
     const game = lose();
     expect(game.phase).toBe("failed");
     expect(game.trial.bonusCandlesAfter).toBe(1);
+  });
+});
+
+// ADR 0021 : le groupe découvre les sections une par une.
+describe("reveal", () => {
+  it("reveals the start section as soon as the trial is resolved", () => {
+    const game = resolveLosing();
+    expect(game.revealedSections).toBe(1);
+    expect(game.readyPlayers).toEqual([]);
+  });
+
+  it("waits until every player is ready for the next section", () => {
+    const game = play(resolveLosing(), {
+      type: "setReady",
+      player: "ben",
+      ready: true,
+    });
+    expect(game).toMatchObject({ revealedSections: 1, readyPlayers: ["ben"] });
+  });
+
+  it("reveals the next section once all are ready, and starts over", () => {
+    let game: Game = resolveLosing();
+    for (const player of setup.turnOrder) {
+      game = play(game, { type: "setReady", player, ready: true });
+    }
+    expect(game).toMatchObject({ revealedSections: 2, readyPlayers: [] });
+  });
+
+  it("has nothing left to reveal after the last section", () => {
+    const result = applyGameAction(lose(), {
+      type: "setReady",
+      player: "ana",
+      ready: true,
+    });
+    expect(result).toEqual({
+      accepted: false,
+      rejection: { reason: "wrongPhase" },
+    });
   });
 });
 

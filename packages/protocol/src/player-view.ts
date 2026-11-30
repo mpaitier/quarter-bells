@@ -121,6 +121,13 @@ export interface PlacementView extends PlayerViewCommon {
 export interface ResolvedView extends PlayerViewCommon {
   readonly phase: "succeeded" | "failed" | "runLost";
   readonly trial: ResolvedTrialView;
+  /**
+   * Sections déjà révélées, dans l'ordre du rapport de Résolution (ADR
+   * 0021). L'écran ne montre ni les suivantes ni l'issue avant leur tour.
+   */
+  readonly revealedSections: number;
+  /** Joueurs prêts à révéler la section suivante. */
+  readonly readyPlayers: readonly PlayerId[];
 }
 
 export interface ChapterCompletedView extends PlayerViewCommon {

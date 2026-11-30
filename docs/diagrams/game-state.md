@@ -103,14 +103,14 @@ stateDiagram-v2
 
 Correspondance avec la `phase` d'une partie dans `packages/game`, et ce qui reste à faire.
 
-| État du diagramme                | Dans `packages/game`                                                                                                                           |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SessionSetup`                   | Absent : le serveur (J3) ou l'adaptateur local (J2) fournit la configuration à `createGame`.                                                   |
-| `Announcing`                     | `announcing`. L'hôte y met fin avec `endAnnouncement`.                                                                                         |
-| `Discussion`                     | `discussion`, avec `setReady`. Le choix de la section de départ (F-JEU-17) n'existe pas encore : la section par défaut de l'horloge est jouée. |
-| `Placement`                      | `placement`, avec `placeCard` transmis au reducer d'épreuve. La réserve à 2 joueurs est gérée par `packages/rules`, la pause par le serveur.   |
-| `Succeeded`, `Failed`, `RunLost` | `succeeded`, `failed`, `runLost`, avec l'épreuve résolue. Les bougies bonus se lisent dans `bonusCandlesAfter`.                                |
-| `ChapterCompleted`               | `chapterCompleted`, avec `setReady`.                                                                                                           |
-| `Completed`, `Ended`             | `completed`, `ended`.                                                                                                                          |
+| État du diagramme                | Dans `packages/game`                                                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SessionSetup`                   | Absent : le serveur (J3) ou l'adaptateur local (J2) fournit la configuration à `createGame`.                                                                                  |
+| `Announcing`                     | `announcing`. L'hôte y met fin avec `endAnnouncement`.                                                                                                                        |
+| `Discussion`                     | `discussion`, avec `setReady`. Le choix de la section de départ (F-JEU-17) n'existe pas encore : la section par défaut de l'horloge est jouée.                                |
+| `Placement`                      | `placement`, avec `placeCard` transmis au reducer d'épreuve. La réserve à 2 joueurs est gérée par `packages/rules`, la pause par le serveur.                                  |
+| `Succeeded`, `Failed`, `RunLost` | `succeeded`, `failed`, `runLost`, avec l'épreuve résolue, les sections révélées et `setReady` pour révéler la suivante. Les bougies bonus se lisent dans `bonusCandlesAfter`. |
+| `ChapterCompleted`               | `chapterCompleted`, avec `setReady`.                                                                                                                                          |
+| `Completed`, `Ended`             | `completed`, `ended`.                                                                                                                                                         |
 
 Décisions de l'hôte disponibles : `continue`, `retry` (après `Failed` ou `RunLost`), `restartChapter` (après `RunLost`) et `stop`. Restent à faire au J4 : la mise en suspens (F-JEU-15), le mode hors sauvegarde (F-JEU-23) et donc « recommencer le chapitre » depuis `Succeeded` ou `Failed`, ainsi que « mettre fin à la progression ». Sans progression sauvegardée, `stop` en tient lieu après une run perdue et mène à `ended`.

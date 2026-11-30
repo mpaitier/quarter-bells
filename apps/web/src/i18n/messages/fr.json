@@ -124,5 +124,6 @@
   "ready.statuses": "Statut des joueurs",
   "ready.status.waiting": "{player} réfléchit",
   "ready.status.ready": "{player} est prêt",
-  "local.shownPlayer": "Écran de"
+  "local.shownPlayer": "Écran de",
+  "rejection.revealInProgress": "Attendez que toutes les sections soient révélées."
 }

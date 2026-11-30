@@ -43,7 +43,7 @@ Tous les messages partagent la même enveloppe.
 | `Rejoin`          | `sessionToken`, `lastSeq`                       | hors salle                                              | —          |
 | `LeaveLobby`      | —                                               | salle                                                   | —          |
 | `ConfirmPresence` | —                                               | vérification de présence                                | —          |
-| `SetReady`        | `ready`                                         | salle ouverte, Discussion, fin de chapitre              | —          |
+| `SetReady`        | `ready`                                         | salle ouverte, Discussion, Résolution, fin de chapitre  | —          |
 | `SelectChapter`   | `chapter`                                       | choix du chapitre                                       | hôte       |
 | `SetTurnOrder`    | `positions` (joueur ou hasard pour chaque rang) | choix de l'ordre                                        | hôte       |
 | `SetStartSection` | `sectionIndex`                                  | Discussion, à partir du chapitre 3                      | hôte       |

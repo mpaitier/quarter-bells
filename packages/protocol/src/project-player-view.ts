@@ -73,7 +73,9 @@ export function projectPlayerView(game: Game, viewer: PlayerId): PlayerView {
     case "succeeded":
     case "failed":
     case "runLost": {
-      // Tout est révélé à la Résolution : le rapport est public tel quel.
+      // Le rapport part en entier dès la dernière pose : toutes les cartes
+      // seront révélées, il n'a rien de secret. Seule la progression de la
+      // révélation est partagée (ADR 0021).
       const { trial } = game;
       return {
         ...common,
@@ -84,6 +86,8 @@ export function projectPlayerView(game: Game, viewer: PlayerId): PlayerView {
           resolution: trial.resolution,
           bonusCandlesAfter: trial.bonusCandlesAfter,
         },
+        revealedSections: game.revealedSections,
+        readyPlayers: game.readyPlayers,
       };
     }
     case "chapterCompleted":

@@ -88,13 +88,16 @@ export function placeFirstInSection0(game: PlacementGame): Game {
 }
 
 /**
- * Une épreuve ratée : les 12 cartes en section 0 laissent les autres
- * sections vides. Sur ch01-clk0, aucune règle de pose ne le refuse.
+ * Une épreuve ratée, juste résolue : les 12 cartes en section 0 laissent
+ * les autres sections vides. Sur ch01-clk0, aucune règle de pose ne le
+ * refuse. Seule la section de départ est révélée (ADR 0021).
  *
  * @returns une partie en échec, ou en run perdue si le groupe avait déjà le
  * maximum de bougies bonus
  */
-export function lose(from: DiscussionGame = discussion()): ResolvedGame {
+export function resolveLosing(
+  from: DiscussionGame = discussion(),
+): ResolvedGame {
   let game: Game = placement(from);
   while (game.phase === "placement") {
     game = placeFirstInSection0(game);
@@ -103,6 +106,34 @@ export function lose(from: DiscussionGame = discussion()): ResolvedGame {
     throw new Error(`Unexpected phase ${game.phase}`);
   }
   return game;
+}
+
+/**
+ * Révèle toutes les sections : à chaque section, tous les joueurs se
+ * déclarent prêts (ADR 0021).
+ */
+export function revealAll(from: ResolvedGame): ResolvedGame {
+  let game: Game = from;
+  const sections = from.trial.resolution.sections.length;
+  for (let revealed = from.revealedSections; revealed < sections; revealed++) {
+    for (const player of from.setup.turnOrder) {
+      game = play(game, { type: "setReady", player, ready: true });
+    }
+  }
+  if (game.phase !== from.phase) {
+    throw new Error(`Unexpected phase ${game.phase}`);
+  }
+  return game;
+}
+
+/**
+ * Une épreuve ratée et entièrement révélée : l'hôte peut décider.
+ *
+ * @returns une partie en échec, ou en run perdue si le groupe avait déjà le
+ * maximum de bougies bonus
+ */
+export function lose(from: DiscussionGame = discussion()): ResolvedGame {
+  return revealAll(resolveLosing(from));
 }
 
 /**

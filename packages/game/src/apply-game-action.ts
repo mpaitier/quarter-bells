@@ -12,6 +12,8 @@ import {
   type DiscussionGame,
   type Game,
   type PlacementGame,
+  type ResolvedGame,
+  isFullyRevealed,
 } from "./game.js";
 import { accept, reject, type GameResult } from "./game-result.js";
 import {
@@ -29,7 +31,8 @@ export interface EndAnnouncementAction {
 
 /**
  * Un joueur se déclare prêt, ou revient sur sa décision : pendant la
- * Discussion (F-JEU-04), ou à la fin d'un chapitre (F-JEU-19).
+ * Discussion (F-JEU-04), pour révéler la section suivante de la Résolution
+ * (ADR 0021), ou à la fin d'un chapitre (F-JEU-19).
  */
 export interface SetReadyAction {
   readonly type: "setReady";
@@ -66,6 +69,13 @@ export function applyGameAction(game: Game, action: GameAction): GameResult {
       if (game.phase === "discussion") {
         return setReady(game, action);
       }
+      if (
+        game.phase === "succeeded" ||
+        game.phase === "failed" ||
+        game.phase === "runLost"
+      ) {
+        return setReadyToReveal(game, action);
+      }
       return game.phase === "chapterCompleted"
         ? setReadyForNextChapter(game, action)
         : reject({ reason: "wrongPhase" });
@@ -101,6 +111,33 @@ function setReady(game: DiscussionGame, action: SetReadyAction): GameResult {
   // d'état « tous prêts, cartes pas encore distribuées ».
   if (readyPlayers.length === game.setup.turnOrder.length) {
     return accept(dealTrial(game));
+  }
+  return accept({ ...game, readyPlayers });
+}
+
+/**
+ * Résolution : quand tous les joueurs sont prêts, la section suivante est
+ * révélée et les statuts repartent de zéro (ADR 0021). Une fois tout
+ * révélé, il n'y a plus rien à attendre : seul l'hôte décide.
+ */
+function setReadyToReveal(
+  game: ResolvedGame,
+  action: SetReadyAction,
+): GameResult {
+  if (isFullyRevealed(game)) {
+    return reject({ reason: "wrongPhase" });
+  }
+  const readyPlayers = updateReadyPlayers(
+    game.readyPlayers,
+    action.player,
+    action.ready,
+  );
+  if (readyPlayers.length === game.setup.turnOrder.length) {
+    return accept({
+      ...game,
+      revealedSections: game.revealedSections + 1,
+      readyPlayers: [],
+    });
   }
   return accept({ ...game, readyPlayers });
 }
@@ -188,9 +225,16 @@ function placeCard(game: PlacementGame, action: PlaceCardAction): GameResult {
   const { trial } = result;
   // Le reducer ne renvoie que ces deux formes : une épreuve en Pose, ou une
   // épreuve résolue dont la phase devient celle de la partie.
+  // Résolue, la section de départ est révélée tout de suite (ADR 0021).
   return accept(
     trial.phase === "placement"
       ? { ...game, trial }
-      : { ...game, phase: trial.phase, trial },
+      : {
+          ...game,
+          phase: trial.phase,
+          trial,
+          revealedSections: 1,
+          readyPlayers: [],
+        },
   );
 }

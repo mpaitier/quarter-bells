@@ -13,6 +13,7 @@ import {
   type EndedGame,
   type Game,
   type ResolvedGame,
+  isFullyRevealed,
 } from "./game.js";
 import { accept, reject, type GameResult } from "./game-result.js";
 
@@ -59,6 +60,17 @@ export function applyHostDecision(
 ): GameResult {
   if (decision.player !== game.setup.host) {
     return reject({ reason: "notHost" });
+  }
+  // La suite attend la fin de la révélation ; arrêter reste possible à tout
+  // moment (ADR 0021).
+  if (
+    decision.type !== "stop" &&
+    (game.phase === "succeeded" ||
+      game.phase === "failed" ||
+      game.phase === "runLost") &&
+    !isFullyRevealed(game)
+  ) {
+    return reject({ reason: "revealInProgress" });
   }
 
   switch (decision.type) {
