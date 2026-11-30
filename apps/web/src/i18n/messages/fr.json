@@ -58,7 +58,6 @@
   "game.action.ready": "Je suis prêt",
   "game.action.continue": "Horloge suivante",
   "game.action.retry": "Retenter l'horloge",
-  "game.readyCount": "{ready} sur {total} prêts",
   "local.toolbar": "Partie locale",
   "local.players": "Joueurs",
   "local.newGame": "Nouvelle partie",
@@ -117,5 +116,13 @@
   "steps.placement": "Pose",
   "steps.resolution": "Résolution",
   "announcement.chapter": "Chapitre {chapter}",
-  "announcement.clock": "Horloge {position} / {count}"
+  "announcement.clock": "Horloge {position} / {count}",
+  "ready.label.waiting": "Prêt ?",
+  "ready.label.ready": "Prêt !",
+  "ready.symbol.waiting": "✕",
+  "ready.symbol.ready": "✓",
+  "ready.statuses": "Statut des joueurs",
+  "ready.status.waiting": "{player} réfléchit",
+  "ready.status.ready": "{player} est prêt",
+  "local.shownPlayer": "Écran de"
 }

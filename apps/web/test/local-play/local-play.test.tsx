@@ -189,6 +189,27 @@ describe("LocalPlay", () => {
     ).toBeInTheDocument();
   });
 
+  // Au J3, chacun clique « Prêt » sur son appareil ; en local, on choisit
+  // pour qui on clique.
+  it("lets the test mode click « Prêt » for any player", async () => {
+    renderWithTranslations(<LocalPlay initialSeed={7} />);
+    chooseNameOrder();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Passer à la discussion" }),
+    );
+
+    fireEvent.change(
+      await screen.findByRole("combobox", { name: "Écran de" }),
+      { target: { value: "cleo" } },
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Je suis prêt" }),
+    );
+
+    expect(await screen.findByText("cleo est prêt")).toBeInTheDocument();
+    expect(screen.getByText("ana réfléchit")).toBeInTheDocument();
+  });
+
   it("ignores a player count it does not know", () => {
     renderWithTranslations(<LocalPlay initialSeed={7} />);
     const select = screen.getByRole("combobox", { name: "Joueurs" });

@@ -12,6 +12,8 @@ import { violatedRules } from "../clock/violated-rules";
 import { useSendCommand } from "../gateway/use-game-gateway";
 import { describeFailure } from "./failure-text";
 import { PhaseSteps } from "./phase-steps";
+import { ReadyButton } from "./ready-button";
+import { ReadyStatuses } from "./ready-statuses";
 import { stepOf } from "./steps";
 import "./game-screen.css";
 
@@ -64,14 +66,18 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
         ) : null}
 
         {view.phase === "discussion" || view.phase === "chapterCompleted" ? (
-          <ReadyButton
-            ready={view.readyPlayers.includes(view.viewer)}
-            readyCount={view.readyPlayers.length}
-            playerCount={view.turnOrder.length}
-            onToggle={(ready) => {
-              send({ type: "setReady", ready });
-            }}
-          />
+          <>
+            <ReadyButton
+              ready={view.readyPlayers.includes(view.viewer)}
+              onToggle={(ready) => {
+                send({ type: "setReady", ready });
+              }}
+            />
+            <ReadyStatuses
+              players={view.turnOrder}
+              readyPlayers={view.readyPlayers}
+            />
+          </>
         ) : null}
 
         {view.phase === "succeeded" && isHost ? (
@@ -265,40 +271,5 @@ function inRevealOrder(
   const position = (section: number) => rank.get(section) ?? 0;
   return resolution.violations.toSorted(
     (a, b) => position(a.section) - position(b.section),
-  );
-}
-
-interface ReadyButtonProps {
-  readonly ready: boolean;
-  readonly readyCount: number;
-  readonly playerCount: number;
-  readonly onToggle: (ready: boolean) => void;
-}
-
-function ReadyButton({
-  ready,
-  readyCount,
-  playerCount,
-  onToggle,
-}: ReadyButtonProps) {
-  const intl = useIntl();
-  return (
-    <>
-      <button
-        type="button"
-        aria-pressed={ready}
-        onClick={() => {
-          onToggle(!ready);
-        }}
-      >
-        <FormattedMessage id="game.action.ready" />
-      </button>
-      <span>
-        {intl.formatMessage(
-          { id: "game.readyCount" },
-          { ready: readyCount, total: playerCount },
-        )}
-      </span>
-    </>
   );
 }

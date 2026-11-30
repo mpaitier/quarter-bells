@@ -37,6 +37,7 @@ export function LocalPlay({
 }: LocalPlayProps) {
   const intl = useIntl();
   const playersId = useId();
+  const shownId = useId();
   const [playerCount, setPlayerCount] = useState<PlayerCount>(3);
   const [seed, setSeed] = useState(() => initialSeed ?? randomSeed());
   // Ordre de passage de la partie, choisi avant de la créer (ADR 0020).
@@ -84,6 +85,28 @@ export function LocalPlay({
       >
         <FormattedMessage id="local.newGame" />
       </button>
+      {controls?.canChoosePlayer === true ? (
+        <>
+          {/* Au J3, chacun clique « Prêt » sur son appareil : ici, on
+              choisit pour quel joueur on clique (issue #40). */}
+          <label htmlFor={shownId}>
+            <FormattedMessage id="local.shownPlayer" />
+          </label>
+          <select
+            id={shownId}
+            value={controls.shownPlayer}
+            onChange={(event) => {
+              controls.showPlayer(event.target.value);
+            }}
+          >
+            {controls.players.map((player) => (
+              <option key={player} value={player}>
+                {player}
+              </option>
+            ))}
+          </select>
+        </>
+      ) : null}
       {controls?.inDiscussion === true ? (
         <button type="button" onClick={controls.everyoneReady}>
           <FormattedMessage id="local.everyoneReady" />

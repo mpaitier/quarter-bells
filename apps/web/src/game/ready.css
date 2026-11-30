@@ -1,0 +1,54 @@
+/* Discussion (F-JEU-04) : rouge tant qu'un joueur réfléchit, vert une fois
+   prêt. Le symbole (✕ ou ✓) dit la même chose sans la couleur. */
+
+.ready-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--color-creme);
+  border-radius: 999px;
+  background: var(--color-rouge);
+  color: var(--color-creme);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ready-button--ready {
+  background: var(--color-vert);
+}
+
+.ready-button:focus-visible {
+  outline: 3px solid var(--color-ambre);
+  outline-offset: 2px;
+}
+
+.ready-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ready-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-rouge);
+  color: var(--color-creme);
+}
+
+.ready-status--ready {
+  background: var(--color-vert);
+}
+
+.ready-button__symbol,
+.ready-status__symbol {
+  font-weight: 700;
+}
