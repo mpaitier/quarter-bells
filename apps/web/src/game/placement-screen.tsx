@@ -18,6 +18,7 @@ import { useSettings } from "../settings/use-settings";
 import { PhaseSteps } from "./phase-steps";
 import { forbiddenSections, playableCards } from "./placement-guidance";
 import { describeRejection } from "./rejection-text";
+import { seatPosition, tableSeats } from "./table-seats";
 import "./game-screen.css";
 
 const NONE: ReadonlySet<never> = new Set();
@@ -101,13 +102,23 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
     }
   }
 
-  const otherSeats = trial.otherSeats.map((seat) => (
-    <OtherHand
-      key={seat.player}
-      seat={seat}
-      active={seat.player === trial.currentPlayer}
-    />
-  ));
+  // Les autres joueurs autour de l'horloge, à leur place (table-seats.ts).
+  // Le joueur qui regarde est en bas : sa main est sous la table.
+  const angles = new Map(
+    tableSeats(view.turnOrder, viewer).map((seat) => [seat.player, seat.angle]),
+  );
+  const otherSeats = trial.otherSeats.map((seat) => {
+    const { left, top } = seatPosition(angles.get(seat.player) ?? 0);
+    return (
+      <div
+        key={seat.player}
+        className="table-seat"
+        style={{ left: String(left) + "%", top: String(top) + "%" }}
+      >
+        <OtherHand seat={seat} active={seat.player === trial.currentPlayer} />
+      </div>
+    );
+  });
 
   return (
     // Échap annule la sélection où que soit le focus dans l'écran.
@@ -145,8 +156,6 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
           : {})}
       />
 
-      <div className="game-screen__others">{otherSeats}</div>
-
       <div className="game-screen__own">
         <OwnHand
           seat={trial.ownSeat}
@@ -182,7 +191,8 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
         </p>
       </div>
 
-      <div className="game-screen__clock">
+      <div className="game-screen__table">
+        {otherSeats}
         <ClockFace
           clock={view.clock}
           startSection={trial.startSection}
