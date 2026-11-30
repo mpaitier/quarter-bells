@@ -61,6 +61,7 @@ describe("PhaseScreen", () => {
     expect(
       screen.getByRole("heading", { name: "Annonce de l'horloge 1 sur 1" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Aucune bougie bonus sur 3")).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Passer à la discussion" }),
@@ -108,6 +109,9 @@ describe("PhaseScreen", () => {
     expect(
       screen.getAllByRole("img", { name: /^Somme de la section/ }),
     ).toHaveLength(6);
+    expect(
+      screen.getByText("Bougie bonus gagnée : 1 sur 3"),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Retenter l'horloge" }));
     expect(gateway.send).toHaveBeenCalledWith({ type: "retry" });
   });
@@ -157,6 +161,20 @@ describe("PhaseScreen", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Horloge suivante" }));
     expect(gateway.send).toHaveBeenCalledWith({ type: "continue" });
+  });
+
+  it("keeps the bonus candles of the trial after a success", () => {
+    const view = resolvedViewOf(resolvedGame(), "ana");
+    renderPhase({
+      ...view,
+      phase: "succeeded",
+      trial: {
+        ...view.trial,
+        candles: { ...view.trial.candles, bonus: 2 },
+        bonusCandlesAfter: 0,
+      },
+    });
+    expect(screen.getByText("2 bougies bonus sur 3")).toBeInTheDocument();
   });
 
   it("titles the end of the game", () => {

@@ -25,9 +25,14 @@
   grid-template-areas:
     "title"
     "actions"
+    "candles"
     "failure"
     "clock";
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+}
+
+.game-screen--phase .candle-track {
+  grid-area: candles;
 }
 
 /* Raisons d'un échec : encadrées comme le message de refus de la Pose. */
@@ -84,7 +89,6 @@
   grid-area: actions;
 }
 
-.game-screen__candles,
 .game-screen__hint,
 .game-screen__rejection,
 .game-screen__phase-title {

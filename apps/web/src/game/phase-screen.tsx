@@ -6,6 +6,7 @@ import type {
 import { useId } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
+import { CandleTrack } from "../candles/candle-track";
 import { ClockFace, type SectionSum } from "../clock/clock-face";
 import { violatedRules } from "../clock/violated-rules";
 import { useSendCommand } from "../gateway/use-game-gateway";
@@ -84,6 +85,8 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
         ) : null}
       </div>
 
+      <PhaseCandles view={view} />
+
       {resolution === undefined || resolution.succeeded ? null : (
         <FailureReasons resolution={resolution} />
       )}
@@ -139,6 +142,39 @@ function sumsOf(
       { value: section.value, ascending: section.ascending },
     ]),
   );
+}
+
+/**
+ * Les bougies bonus du groupe autour de la Pose (F-JEU-14). Les bougies de
+ * base ne sont connues qu'à la distribution : elles n'apparaissent que
+ * pendant la Pose. À la Résolution, une bougie gagnée arrive en grand.
+ */
+function PhaseCandles({ view }: PhaseScreenProps) {
+  const maxBonus = view.maxBonusCandles;
+  switch (view.phase) {
+    case "announcing":
+    case "discussion":
+      return <CandleTrack bonus={view.bonusCandles} maxBonus={maxBonus} />;
+    case "succeeded":
+    case "failed":
+    case "runLost": {
+      // Après une réussite, les bonus sont remis à zéro à l'horloge
+      // suivante : on montre encore ceux de l'épreuve qui vient de finir.
+      const before = view.trial.candles.bonus;
+      const after = view.trial.bonusCandlesAfter;
+      return (
+        <CandleTrack
+          bonus={Math.max(before, after)}
+          maxBonus={maxBonus}
+          gainedBonus={after > before}
+        />
+      );
+    }
+    case "chapterCompleted":
+    case "completed":
+    case "ended":
+      return null;
+  }
 }
 
 interface FailureReasonsProps {
