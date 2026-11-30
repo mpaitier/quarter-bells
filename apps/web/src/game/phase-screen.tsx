@@ -3,10 +3,13 @@ import type {
   PlayerView,
   ResolvedTrialView,
 } from "@quarter-bells/protocol";
+import { useId } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 
 import { ClockFace, type SectionSum } from "../clock/clock-face";
+import { violatedRules } from "../clock/violated-rules";
 import { useSendCommand } from "../gateway/use-game-gateway";
+import { describeFailure } from "./failure-text";
 import "./game-screen.css";
 
 interface PhaseScreenProps {
@@ -23,6 +26,7 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
   const intl = useIntl();
   const send = useSendCommand();
   const isHost = view.viewer === view.host;
+  const resolution = "trial" in view ? view.trial.resolution : undefined;
 
   return (
     <div className="game-screen game-screen--phase">
@@ -80,6 +84,10 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
         ) : null}
       </div>
 
+      {resolution === undefined || resolution.succeeded ? null : (
+        <FailureReasons resolution={resolution} />
+      )}
+
       <div className="game-screen__clock">
         <ClockFace
           clock={view.clock}
@@ -88,10 +96,16 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
               ? view.trial.startSection
               : view.clock.defaultStartSection
           }
-          placements={"trial" in view ? revealed(view.trial.resolution) : []}
-          {...("trial" in view
-            ? { sectionSums: sumsOf(view.trial.resolution) }
-            : {})}
+          placements={resolution === undefined ? [] : revealed(resolution)}
+          {...(resolution === undefined
+            ? {}
+            : {
+                sectionSums: sumsOf(resolution),
+                highlightedRules: violatedRules(
+                  view.clock,
+                  resolution.violations,
+                ),
+              })}
         />
       </div>
     </div>
@@ -124,6 +138,53 @@ function sumsOf(
       section.section,
       { value: section.value, ascending: section.ascending },
     ]),
+  );
+}
+
+interface FailureReasonsProps {
+  readonly resolution: ResolvedTrialView["resolution"];
+}
+
+/**
+ * Les règles qui ont fait échouer l'épreuve, une phrase par violation. Les
+ * mêmes règles sont mises en avant sur l'horloge.
+ */
+function FailureReasons({ resolution }: FailureReasonsProps) {
+  const intl = useIntl();
+  const titleId = useId();
+  return (
+    <section className="game-screen__failure" aria-labelledby={titleId}>
+      <h3 id={titleId} className="game-screen__failure-title">
+        <FormattedMessage id="failure.title" />
+      </h3>
+      <ul>
+        {inRevealOrder(resolution).map((violation, index) => {
+          const text = describeFailure(intl, violation);
+          // Le rapport est figé et trié : l'index suffit à rendre la clé
+          // unique, même si deux violations donnent la même phrase.
+          const key = String(index) + text;
+          return <li key={key}>{text}</li>;
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Les violations section par section, dans l'ordre de révélation. Le moteur
+ * les trie par règle puis par section (compareViolations) ; le joueur, lui,
+ * relit l'horloge en tournant. Le tri est stable : dans une même section,
+ * l'ordre des règles est conservé.
+ */
+function inRevealOrder(
+  resolution: ResolvedTrialView["resolution"],
+): readonly ResolvedTrialView["resolution"]["violations"][number][] {
+  const rank = new Map(
+    resolution.sections.map((section, position) => [section.section, position]),
+  );
+  const position = (section: number) => rank.get(section) ?? 0;
+  return resolution.violations.toSorted(
+    (a, b) => position(a.section) - position(b.section),
   );
 }
 

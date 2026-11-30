@@ -1,5 +1,5 @@
 import type { PlayerView } from "@quarter-bells/protocol";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { PhaseScreen } from "../../src/game/phase-screen";
@@ -110,6 +110,45 @@ describe("PhaseScreen", () => {
     ).toHaveLength(6);
     fireEvent.click(screen.getByRole("button", { name: "Retenter l'horloge" }));
     expect(gateway.send).toHaveBeenCalledWith({ type: "retry" });
+  });
+
+  it("explains why the clock failed", () => {
+    // Toutes les cartes sur la section de 12 h : les cinq autres sont vides.
+    const view = resolvedViewOf(resolvedGame(), "ana");
+    renderPhase({ ...view, phase: "failed" });
+
+    const reasons = within(
+      screen.getByRole("region", { name: "Pourquoi l'horloge a échoué" }),
+    ).getAllByRole("listitem");
+    expect(reasons).toHaveLength(view.trial.resolution.violations.length);
+    // Section par section, dans l'ordre de révélation : d'abord la section
+    // de départ, trop pleine, puis les sections vides en tournant.
+    expect(reasons[0]).toHaveTextContent(
+      "Section de 12 h : elle vaut 80, plus que le maximum de 24.",
+    );
+    expect(reasons[1]).toHaveTextContent(
+      "Section de 2 h : il faut au moins 1 carte, il y en a 0.",
+    );
+    expect(reasons.at(-1)).toHaveTextContent(/^Section de 10 h/);
+  });
+
+  it("gives no reason when the clock succeeded", () => {
+    const view = resolvedViewOf(resolvedGame(), "ana");
+    renderPhase({
+      ...view,
+      phase: "succeeded",
+      trial: {
+        ...view.trial,
+        resolution: {
+          ...view.trial.resolution,
+          succeeded: true,
+          violations: [],
+        },
+      },
+    });
+    expect(
+      screen.queryByRole("region", { name: "Pourquoi l'horloge a échoué" }),
+    ).not.toBeInTheDocument();
   });
 
   it("lets the host go on after a success", () => {

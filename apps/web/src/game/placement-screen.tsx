@@ -7,16 +7,13 @@ import { describeHandCard } from "../cards/card-label";
 import { OtherHand } from "../cards/other-hand";
 import { OwnHand } from "../cards/own-hand";
 import { ClockFace } from "../clock/clock-face";
+import { violatedRules } from "../clock/violated-rules";
 import {
   useCommandRejected,
   useSendCommand,
 } from "../gateway/use-game-gateway";
 import { useSettings } from "../settings/use-settings";
-import {
-  forbiddenSections,
-  playableCards,
-  violatedRules,
-} from "./placement-guidance";
+import { forbiddenSections, playableCards } from "./placement-guidance";
 import { describeRejection } from "./rejection-text";
 import "./game-screen.css";
 

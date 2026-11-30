@@ -25,8 +25,30 @@
   grid-template-areas:
     "title"
     "actions"
+    "failure"
     "clock";
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+/* Raisons d'un échec : encadrées comme le message de refus de la Pose. */
+.game-screen__failure {
+  grid-area: failure;
+  justify-self: center;
+  max-width: 40rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px dashed var(--color-ambre);
+  border-radius: 6px;
+  background: var(--color-bleu-nuit);
+}
+
+.game-screen__failure-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.game-screen__failure ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
 }
 
 .game-screen__turn {
