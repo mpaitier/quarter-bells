@@ -14,6 +14,7 @@ import {
   useSendCommand,
 } from "../gateway/use-game-gateway";
 import { useSettings } from "../settings/use-settings";
+import { PhaseSteps } from "./phase-steps";
 import { forbiddenSections, playableCards } from "./placement-guidance";
 import { describeRejection } from "./rejection-text";
 import "./game-screen.css";
@@ -109,6 +110,8 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
   return (
     // Échap annule la sélection où que soit le focus dans l'écran.
     <div className="game-screen game-screen--placement" onKeyDown={onKeyDown}>
+      <PhaseSteps current="placement" />
+
       <p className="game-screen__turn" role="status">
         {intl.formatMessage(
           { id: myTurn ? "game.turn.yours" : "game.turn.other" },

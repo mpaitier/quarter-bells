@@ -14,20 +14,22 @@
 
 .game-screen--placement {
   grid-template-areas:
+    "steps"
     "turn"
     "others"
     "clock"
     "own";
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
 }
 
 .game-screen--phase {
   grid-template-areas:
+    "steps"
     "title"
     "actions"
     "failure"
     "clock";
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
 }
 
 /* Raisons d'un échec : encadrées comme le message de refus de la Pose. */
@@ -126,4 +128,76 @@
 
 .game-screen__waiting {
   text-align: center;
+}
+
+/* Étapes de l'épreuve (F-JEU-02) : la courante est soulignée, en plus de
+   sa couleur ; les passées sont atténuées. */
+.phase-steps {
+  grid-area: steps;
+  display: flex;
+  gap: 0.25rem 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.phase-steps__step {
+  padding-bottom: 0.125rem;
+  border-bottom: 2px solid transparent;
+}
+
+.phase-steps__step + .phase-steps__step::before {
+  content: "›";
+  margin-right: 1rem;
+  color: var(--color-laiton);
+}
+
+.phase-steps__step--done {
+  opacity: 0.7;
+}
+
+.phase-steps__step--current {
+  border-bottom-color: var(--color-ambre);
+  color: var(--color-ambre);
+  font-weight: 700;
+}
+
+/* Annonce du chapitre et de l'horloge (F-JEU-01). */
+.announcement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.announcement__chapter {
+  font-size: 1.1rem;
+  color: var(--color-laiton);
+  animation: announce-in 0.6s ease-out both;
+}
+
+.announcement__clock {
+  font-size: 2rem;
+  animation: announce-in 0.6s ease-out 0.4s both;
+}
+
+@keyframes announce-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement__chapter,
+  .announcement__clock {
+    animation: none;
+  }
 }

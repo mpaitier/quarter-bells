@@ -59,8 +59,13 @@ describe("PhaseScreen", () => {
   it("lets the host end the announcement", () => {
     const gateway = renderPhase(viewOf(createGame(SETUP), "ana", "announcing"));
     expect(
-      screen.getByRole("heading", { name: "Annonce de l'horloge 1 sur 1" }),
-    ).toBeInTheDocument();
+      screen.getByRole("heading", { name: "Chapitre 1, horloge 1 sur 1" }),
+    ).toHaveTextContent("Chapitre 1Horloge 1 / 1");
+    expect(
+      within(
+        screen.getByRole("list", { name: "Phases de l'épreuve" }),
+      ).getByText("Annonce"),
+    ).toHaveAttribute("aria-current", "step");
     expect(
       screen.getByRole("group", { name: "Aucune bougie bonus sur 3" }),
     ).toBeInTheDocument();

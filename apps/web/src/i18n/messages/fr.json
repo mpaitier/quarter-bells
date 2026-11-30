@@ -46,7 +46,7 @@
   "game.cancelSelection": "Annuler la sélection",
   "game.hint.chooseCard": "Choisissez une carte de votre main.",
   "game.hint.chooseSection": "Choisissez une section pour {card}, ou appuyez sur Échap pour annuler.",
-  "game.phase.announcing": "Annonce de l'horloge {position} sur {count}",
+  "game.phase.announcing": "Chapitre {chapter}, horloge {position} sur {count}",
   "game.phase.discussion": "Discussion avant l'horloge {position} sur {count}",
   "game.phase.succeeded": "Horloge {position} réussie",
   "game.phase.failed": "Horloge {position} échouée",
@@ -109,5 +109,13 @@
   "turnOrder.random": "Tirer au hasard",
   "turnOrder.restart": "Recommencer",
   "turnOrder.confirm": "Commencer la partie",
-  "turnOrder.randomSymbol": "?"
+  "turnOrder.randomSymbol": "?",
+  "steps.label": "Phases de l'épreuve",
+  "steps.announcing": "Annonce",
+  "steps.discussion": "Discussion",
+  "steps.dealing": "Distribution",
+  "steps.placement": "Pose",
+  "steps.resolution": "Résolution",
+  "announcement.chapter": "Chapitre {chapter}",
+  "announcement.clock": "Horloge {position} / {count}"
 }
