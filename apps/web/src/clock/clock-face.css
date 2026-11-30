@@ -34,6 +34,63 @@
   fill: var(--color-laiton);
 }
 
+/* L'aiguille tourne autour du centre du cadran (60, 60 dans le viewBox). */
+.clock-face__needle {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+}
+
+/* Révélation (F-JEU-12) : l'aiguille rejoint la section, puis ses cartes
+   se retournent, puis sa somme apparaît. Seulement avec la classe
+   --animated : animation passée ou mouvements réduits, tout est déjà à sa
+   place. */
+.clock-face--animated .clock-face__needle {
+  transition: transform 0.6s ease-in-out;
+}
+
+.clock-face--animated .clock-face__section--revealing .placed-card__art {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: card-flip 0.5s ease-out 0.6s both;
+}
+
+.clock-face--animated .clock-face__section--revealing .section-sum__body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sum-in 0.4s ease-out 1.1s both;
+}
+
+@keyframes card-flip {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes sum-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-face--animated .clock-face__needle {
+    transition: none;
+  }
+
+  .clock-face--animated .clock-face__section--revealing .placed-card,
+  .clock-face--animated .clock-face__section--revealing .section-sum__body {
+    animation: none;
+  }
+}
+
 /* Icônes provisoires des règles, en attendant les dessins. Fond bleu nuit
    plutôt qu'ardoise : le texte crème sur ardoise reste sous le contraste
    AA (4,48 pour 4,5 attendus, NF-ACC-03). */

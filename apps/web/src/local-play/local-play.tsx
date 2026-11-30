@@ -107,7 +107,7 @@ export function LocalPlay({
           </select>
         </>
       ) : null}
-      {controls?.inDiscussion === true ? (
+      {controls?.awaitingReady === true ? (
         <button type="button" onClick={controls.everyoneReady}>
           <FormattedMessage id="local.everyoneReady" />
         </button>

@@ -1,4 +1,5 @@
 import type { GameSetup } from "@quarter-bells/game";
+import type { PlayerView } from "@quarter-bells/protocol";
 import type { PlayerId } from "@quarter-bells/rules";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -22,8 +23,11 @@ interface LocalGameProps {
 export interface LocalControls {
   /** Tous les joueurs se déclarent prêts, chacun par sa passerelle. */
   readonly everyoneReady: () => void;
-  /** La partie est en Discussion : everyoneReady a un effet. */
-  readonly inDiscussion: boolean;
+  /**
+   * La partie attend que tous se déclarent prêts : Discussion, ou
+   * révélation de la Résolution (ADR 0021). everyoneReady a un effet.
+   */
+  readonly awaitingReady: boolean;
   /**
    * Joueur dont l'écran est affiché hors de la Pose. Au J3, chacun clique
    * « Prêt » sur son appareil ; en local, on choisit pour qui on clique.
@@ -84,7 +88,7 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
   const handoff = hostView?.phase === "placement" && !revealed;
 
   const controls: LocalControls = {
-    inDiscussion: hostView?.phase === "discussion",
+    awaitingReady: awaitingReady(hostView),
     shownPlayer,
     showPlayer: setShownPlayer,
     canChoosePlayer: hostView !== undefined && hostView.phase !== "placement",
@@ -113,4 +117,23 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
       )}
     </>
   );
+}
+
+/** La partie attend que tous les joueurs se déclarent prêts. */
+function awaitingReady(view: PlayerView | undefined): boolean {
+  switch (view?.phase) {
+    case "discussion":
+      return true;
+    case "succeeded":
+    case "failed":
+    case "runLost":
+      return view.revealedSections < view.trial.resolution.sections.length;
+    case "announcing":
+    case "placement":
+    case "chapterCompleted":
+    case "completed":
+    case "ended":
+    case undefined:
+      return false;
+  }
 }

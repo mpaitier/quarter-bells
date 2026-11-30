@@ -125,5 +125,10 @@
   "ready.status.waiting": "{player} réfléchit",
   "ready.status.ready": "{player} est prêt",
   "local.shownPlayer": "Écran de",
-  "rejection.revealInProgress": "Attendez que toutes les sections soient révélées."
+  "rejection.revealInProgress": "Attendez que toutes les sections soient révélées.",
+  "clock.sum.text.ascending": "✓ {value}",
+  "clock.sum.text.descending": "✗ {value}",
+  "game.phase.revealing": "Résolution de l'horloge {position}",
+  "reveal.next": "Section suivante quand tout le monde est prêt.",
+  "reveal.skip": "Passer l'animation"
 }

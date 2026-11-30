@@ -1,4 +1,8 @@
-import type { PlayerView } from "@quarter-bells/protocol";
+import type {
+  PlacementView,
+  PlayerView,
+  ResolvedView,
+} from "@quarter-bells/protocol";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -6,21 +10,14 @@ import { PhaseScreen } from "../../src/game/phase-screen";
 import { GameGatewayProvider } from "../../src/gateway/game-gateway-provider";
 import { createFakeGateway, type FakeGateway } from "../gateway/support";
 import { renderWithTranslations } from "../render-with-translations";
-import { createGame, type Game } from "@quarter-bells/game";
+import { createGame } from "@quarter-bells/game";
 
-import {
-  clockWithRules,
-  placementGame,
-  play,
-  resolvedViewOf,
-  setupFor,
-  viewOf,
-} from "./views";
+import { clockWithRules, play, setupFor, viewOf } from "./views";
 
 const SETUP = setupFor(clockWithRules());
 
 function renderPhase(
-  view: Exclude<PlayerView, { readonly phase: "placement" }>,
+  view: Exclude<PlayerView, PlacementView | ResolvedView>,
 ): FakeGateway {
   const gateway = createFakeGateway(view);
   renderWithTranslations(
@@ -29,30 +26,6 @@ function renderPhase(
     </GameGatewayProvider>,
   );
   return gateway;
-}
-
-/** Une épreuve jouée jusqu'au bout, toujours sur la section 0. */
-function resolvedGame(): Game {
-  let game = placementGame(SETUP);
-  while (game.phase === "placement") {
-    const player =
-      game.setup.turnOrder[
-        game.trial.placements.length % game.setup.turnOrder.length
-      ] ?? "";
-    const seat = game.trial.seats.find((s) => s.player === player);
-    const card = seat?.hand[0];
-    if (card === undefined) {
-      throw new Error("No card");
-    }
-    game = play(game, {
-      type: "placeCard",
-      player,
-      cardId: card.id,
-      sectionIndex: 0,
-      faceUp: false,
-    });
-  }
-  return game;
 }
 
 describe("PhaseScreen", () => {
@@ -116,86 +89,6 @@ describe("PhaseScreen", () => {
     expect(buttons.at(-1)).toHaveAttribute("aria-pressed", "true");
     expect(buttons.at(-1)).toHaveTextContent("✓Prêt !");
     expect(screen.getByText("ben est prêt")).toBeInTheDocument();
-  });
-
-  it("shows the revealed cards and lets the host retry a failed clock", () => {
-    const view = resolvedViewOf(resolvedGame(), "ana");
-    const gateway = renderPhase({ ...view, phase: "failed" });
-
-    expect(screen.getAllByRole("img", { name: /face visible$/ })).toHaveLength(
-      12,
-    );
-    expect(
-      screen.getAllByRole("img", { name: /^Somme de la section/ }),
-    ).toHaveLength(6);
-    expect(
-      screen.getByRole("group", { name: "Bougie bonus gagnée : 1 sur 3" }),
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Retenter l'horloge" }));
-    expect(gateway.send).toHaveBeenCalledWith({ type: "retry" });
-  });
-
-  it("explains why the clock failed", () => {
-    // Toutes les cartes sur la section de 12 h : les cinq autres sont vides.
-    const view = resolvedViewOf(resolvedGame(), "ana");
-    renderPhase({ ...view, phase: "failed" });
-
-    const reasons = within(
-      screen.getByRole("region", { name: "Pourquoi l'horloge a échoué" }),
-    ).getAllByRole("listitem");
-    expect(reasons).toHaveLength(view.trial.resolution.violations.length);
-    // Section par section, dans l'ordre de révélation : d'abord la section
-    // de départ, trop pleine, puis les sections vides en tournant.
-    expect(reasons[0]).toHaveTextContent(
-      "Section de 12 h : elle vaut 80, plus que le maximum de 24.",
-    );
-    expect(reasons[1]).toHaveTextContent(
-      "Section de 2 h : il faut au moins 1 carte, il y en a 0.",
-    );
-    expect(reasons.at(-1)).toHaveTextContent(/^Section de 10 h/);
-  });
-
-  it("gives no reason when the clock succeeded", () => {
-    const view = resolvedViewOf(resolvedGame(), "ana");
-    renderPhase({
-      ...view,
-      phase: "succeeded",
-      trial: {
-        ...view.trial,
-        resolution: {
-          ...view.trial.resolution,
-          succeeded: true,
-          violations: [],
-        },
-      },
-    });
-    expect(
-      screen.queryByRole("region", { name: "Pourquoi l'horloge a échoué" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("lets the host go on after a success", () => {
-    const view = resolvedViewOf(resolvedGame(), "ana");
-    const gateway = renderPhase({ ...view, phase: "succeeded" });
-
-    fireEvent.click(screen.getByRole("button", { name: "Horloge suivante" }));
-    expect(gateway.send).toHaveBeenCalledWith({ type: "continue" });
-  });
-
-  it("keeps the bonus candles of the trial after a success", () => {
-    const view = resolvedViewOf(resolvedGame(), "ana");
-    renderPhase({
-      ...view,
-      phase: "succeeded",
-      trial: {
-        ...view.trial,
-        candles: { ...view.trial.candles, bonus: 2 },
-        bonusCandlesAfter: 0,
-      },
-    });
-    expect(
-      screen.getByRole("group", { name: "2 bougies bonus sur 3" }),
-    ).toBeInTheDocument();
   });
 
   it("titles the end of the game", () => {

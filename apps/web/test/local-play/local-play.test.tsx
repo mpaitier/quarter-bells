@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { LocalPlay } from "../../src/local-play/local-play";
@@ -208,6 +208,34 @@ describe("LocalPlay", () => {
 
     expect(await screen.findByText("cleo est prêt")).toBeInTheDocument();
     expect(screen.getByText("ana réfléchit")).toBeInTheDocument();
+  });
+
+  // ADR 0021 : en local, « Tous les joueurs sont prêts » fait aussi avancer
+  // la révélation.
+  it("reveals the next section once everyone is ready", async () => {
+    renderWithTranslations(<LocalPlay initialSeed={7} />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Joueurs" }), {
+      target: { value: "2" },
+    });
+    await startPlacement();
+    for (let placed = 0; placed < 12; placed += 1) {
+      await reveal(placed % 2 === 0 ? "ana" : "ben");
+      placeFirstCard();
+    }
+
+    expect(
+      await screen.findByRole("heading", { name: "Résolution de l'horloge 1" }),
+    ).toBeInTheDocument();
+    const sums = () =>
+      screen.getAllByRole("img", { name: /^Somme de la section/ });
+    expect(sums()).toHaveLength(1);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Tous les joueurs sont prêts" }),
+    );
+    await waitFor(() => {
+      expect(sums()).toHaveLength(2);
+    });
   });
 
   it("ignores a player count it does not know", () => {
