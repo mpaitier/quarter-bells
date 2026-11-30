@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { Value } from "typebox/value";
 import { checkAscendingOrder } from "../src/rule-checks/ascending-order.js";
-import { checkExactCardCount } from "../src/rule-checks/exact-card-count.js";
+import {
+  checkExactCardCount,
+  checkExactCardCountAtPlacement,
+} from "../src/rule-checks/exact-card-count.js";
 import { checkFirstPlacements } from "../src/rule-checks/first-placements.js";
 import {
   checkMaxSum,
@@ -89,6 +92,13 @@ function checkAtPlacement(testCase: PlacementCase): Violation | undefined {
       );
     case "sumInRange":
       return checkSumInRangeAtPlacement(
+        section,
+        placements,
+        candidate,
+        rule.params,
+      );
+    case "exactCardCount":
+      return checkExactCardCountAtPlacement(
         section,
         placements,
         candidate,

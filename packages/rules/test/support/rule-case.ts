@@ -73,7 +73,12 @@ const PlacementCaseSchema = Type.Object(
     // Les règles qui ont une évaluation pendant la Pose. Ajouter une règle
     // ici sans l'ajouter dans checkAtPlacement (rule-cases.test.ts) fait
     // échouer le lint.
-    rule: Type.Union([FirstPlacementsSchema, MaxSumSchema, SumInRangeSchema]),
+    rule: Type.Union([
+      FirstPlacementsSchema,
+      MaxSumSchema,
+      SumInRangeSchema,
+      ExactCardCountSchema,
+    ]),
     // La section qui porte la règle.
     section: SectionIndexSchema,
     // La pose déjà faite, dans l'ordre des poses. Sa longueur donne le rang

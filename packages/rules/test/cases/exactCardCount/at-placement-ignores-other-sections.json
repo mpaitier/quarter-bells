@@ -1,0 +1,29 @@
+{
+  "description": "exactCardCount ne refuse pas pendant la Pose une carte posée sur une autre section",
+  "rule": {
+    "kind": "exactCardCount",
+    "params": {
+      "count": 1
+    }
+  },
+  "section": 2,
+  "placements": [
+    {
+      "sectionIndex": 2,
+      "card": {
+        "family": "eternity",
+        "value": 5
+      },
+      "faceUp": true
+    }
+  ],
+  "candidate": {
+    "sectionIndex": 3,
+    "card": {
+      "family": "eternity",
+      "value": 6
+    },
+    "faceUp": false
+  },
+  "expected": []
+}

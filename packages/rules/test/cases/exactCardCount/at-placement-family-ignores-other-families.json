@@ -1,0 +1,30 @@
+{
+  "description": "exactCardCount avec une famille accepte pendant la Pose une carte d'une autre famille, même au-delà du nombre",
+  "rule": {
+    "kind": "exactCardCount",
+    "params": {
+      "count": 1,
+      "family": "instant"
+    }
+  },
+  "section": 0,
+  "placements": [
+    {
+      "sectionIndex": 0,
+      "card": {
+        "family": "instant",
+        "value": 4
+      },
+      "faceUp": false
+    }
+  ],
+  "candidate": {
+    "sectionIndex": 0,
+    "card": {
+      "family": "eternity",
+      "value": 9
+    },
+    "faceUp": false
+  },
+  "expected": []
+}
