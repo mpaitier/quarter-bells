@@ -50,45 +50,12 @@
   text-anchor: middle;
 }
 
-.family-glyph path {
-  stroke: var(--color-bleu-nuit);
-  stroke-width: 0.6;
-  stroke-linejoin: round;
+/* Sur le fond bleu nuit des icônes de règle, le violet ne contraste pas
+   assez : le symbole infini passe en crème. L'éclair reste ambre. */
+.rule-icon .family-glyph--instant path {
+  stroke: none;
 }
 
-/* Les familles ont chacune leur couleur, mais c'est le symbole qui les
-   distingue (NF-ACC-01) : la couleur n'est qu'un repère en plus. */
-.family-glyph--instant path {
-  fill: #e0b23a;
-}
-
-.family-glyph--eternity path {
-  stroke: #3f7fbf;
-}
-
-.placed-card__body {
-  fill: var(--color-creme);
-  stroke: var(--color-bleu-nuit);
-  stroke-width: 0.4;
-}
-
-.placed-card--own-face-down .placed-card__body {
-  stroke-dasharray: 1 0.6;
-}
-
-.placed-card--hidden .placed-card__body {
-  fill: var(--color-ardoise);
-}
-
-.placed-card__value {
-  fill: var(--color-bleu-nuit);
-  font-size: 3.6px;
-  font-weight: 700;
-}
-
-/* Sur le fond ardoise des icônes de règle et du dos des cartes, le bleu
-   manque de contraste : on l'éclaircit. */
-.rule-icon .family-glyph--eternity path,
-.placed-card--hidden .family-glyph--eternity path {
-  stroke: #a9d4ff;
+.rule-icon .family-glyph--eternity path {
+  stroke: var(--color-creme);
 }

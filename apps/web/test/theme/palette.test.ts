@@ -106,6 +106,7 @@ describe("palette", () => {
     ["creme", "violet", "infinity on an Eternity card back"],
     ["violet", "creme", "infinity on an Eternity card front"],
     ["bleu-nuit", "creme", "outline of the lightning on a card front"],
+    ["ambre", "bleu-nuit", "lightning on a rule icon"],
   ])("keeps %s symbols on %s visible (%s)", (symbol, background) => {
     expect(contrast(color(symbol), color(background))).toBeGreaterThanOrEqual(
       3,

@@ -28,5 +28,6 @@
   "workbench.clock": "Horloge",
   "workbench.clockOption": "Chapitre {chapter}, horloge {position}",
   "workbench.startSection": "Section de départ",
-  "workbench.sampleCards": "Afficher des cartes d'exemple"
+  "workbench.sampleCards": "Afficher des cartes d'exemple",
+  "card.label.inHand": "{family} {value}"
 }
