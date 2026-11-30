@@ -61,7 +61,9 @@ describe("PhaseScreen", () => {
     expect(
       screen.getByRole("heading", { name: "Annonce de l'horloge 1 sur 1" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Aucune bougie bonus sur 3")).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "Aucune bougie bonus sur 3" }),
+    ).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Passer à la discussion" }),
@@ -110,7 +112,7 @@ describe("PhaseScreen", () => {
       screen.getAllByRole("img", { name: /^Somme de la section/ }),
     ).toHaveLength(6);
     expect(
-      screen.getByText("Bougie bonus gagnée : 1 sur 3"),
+      screen.getByRole("group", { name: "Bougie bonus gagnée : 1 sur 3" }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Retenter l'horloge" }));
     expect(gateway.send).toHaveBeenCalledWith({ type: "retry" });
@@ -174,7 +176,9 @@ describe("PhaseScreen", () => {
         bonusCandlesAfter: 0,
       },
     });
-    expect(screen.getByText("2 bougies bonus sur 3")).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "2 bougies bonus sur 3" }),
+    ).toBeInTheDocument();
   });
 
   it("titles the end of the game", () => {

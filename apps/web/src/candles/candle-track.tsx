@@ -13,15 +13,26 @@ interface CandleTrackProps extends CandleCounts {
    * de l'écran.
    */
   readonly gainedBonus?: boolean;
+  /**
+   * Choix de poser face visible, pendant la Pose et au tour du joueur : la
+   * prochaine bougie à dépenser devient un bouton. Absent : rien à cliquer.
+   */
+  readonly faceUp?: FaceUpChoice;
+}
+
+export interface FaceUpChoice {
+  readonly active: boolean;
+  readonly onToggle: () => void;
 }
 
 /**
- * Les bougies du groupe, en frise, avec une phrase qui dit la même chose
- * pour qui ne voit pas les dessins. Sans bougie de base ni emplacement de
- * bonus, il n'y a rien à montrer.
+ * Les bougies du groupe, en frise. Une phrase dit la même chose aux
+ * lecteurs d'écran : c'est le nom du groupe. Sans bougie de base ni
+ * emplacement de bonus, il n'y a rien à montrer.
  */
 export function CandleTrack({
   gainedBonus = false,
+  faceUp,
   ...counts
 }: CandleTrackProps) {
   const intl = useIntl();
@@ -44,32 +55,38 @@ export function CandleTrack({
   // Rang de la bougie gagnée : la dernière bougie bonus possédée.
   const gainedIndex = gainedBonus ? (base ?? 0) + bonus - 1 : -1;
 
+  // Les bougies se dépensent de gauche à droite : la prochaine est la
+  // première encore allumée.
+  const nextIndex = slots.findIndex((slot) => slot.state === "lit");
+
   return (
-    <figure className="candle-track">
-      <ul className="candle-track__slots" aria-hidden="true">
+    <div className="candle-track" role="group" aria-label={caption}>
+      <ul className="candle-track__slots">
         {slots.map((slot, index) => (
           // La frise ne change que par la fin : l'index est une clé stable.
           <CandleItem
             key={index}
             arriving={index === gainedIndex}
             slot={slot}
+            {...(index === nextIndex && faceUp !== undefined ? { faceUp } : {})}
           />
         ))}
       </ul>
-      <figcaption className="candle-track__caption">{caption}</figcaption>
-    </figure>
+    </div>
   );
 }
 
 interface CandleItemProps {
   readonly slot: Parameters<typeof CandleIcon>[0]["slot"];
   readonly arriving: boolean;
+  readonly faceUp?: FaceUpChoice;
 }
 
 /** Durée de l'arrivée d'une bougie bonus, en millisecondes. */
 const ARRIVAL_DURATION = 1800;
 
-function CandleItem({ slot, arriving }: CandleItemProps) {
+function CandleItem({ slot, arriving, faceUp }: CandleItemProps) {
+  const intl = useIntl();
   const ref = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -93,9 +110,27 @@ function CandleItem({ slot, arriving }: CandleItemProps) {
   ]
     .filter(Boolean)
     .join(" ");
+  if (faceUp === undefined) {
+    // Dessin seul : le nom du groupe dit déjà ce que montre la frise.
+    return (
+      <li ref={ref} className={className} aria-hidden="true">
+        <CandleIcon slot={slot} />
+      </li>
+    );
+  }
+  // La bougie à dépenser : un halo qui clignote invite à cliquer dessus,
+  // un halo fixe dit qu'elle sera dépensée à la prochaine pose.
   return (
     <li ref={ref} className={className}>
-      <CandleIcon slot={slot} />
+      <button
+        type="button"
+        className="candle-track__toggle"
+        aria-pressed={faceUp.active}
+        aria-label={intl.formatMessage({ id: "game.faceUp" })}
+        onClick={faceUp.onToggle}
+      >
+        <CandleIcon slot={slot} />
+      </button>
     </li>
   );
 }

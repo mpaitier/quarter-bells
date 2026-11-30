@@ -30,13 +30,42 @@ describe("CandleTrack", () => {
     expect(container.querySelectorAll(".candle-icon__strike")).toHaveLength(1);
     expect(container.querySelectorAll(".candle-icon--empty")).toHaveLength(1);
     expect(
-      screen.getByText("2 bougies disponibles sur 3, dont 1 bonus"),
+      screen.getByRole("group", {
+        name: "2 bougies disponibles sur 3, dont 1 bonus",
+      }),
     ).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("says how many bonus candles the group has before the deal", () => {
     renderWithTranslations(<CandleTrack bonus={1} maxBonus={3} />);
-    expect(screen.getByText("1 bougie bonus sur 3")).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: "1 bougie bonus sur 3" }),
+    ).toBeInTheDocument();
+  });
+
+  it("turns the next candle to spend into the face-up toggle", () => {
+    const onToggle = vi.fn();
+    const { container } = renderWithTranslations(
+      <CandleTrack
+        base={3}
+        bonus={0}
+        spent={1}
+        maxBonus={0}
+        faceUp={{ active: false, onToggle }}
+      />,
+    );
+
+    const toggle = screen.getByRole("button", {
+      name: "Poser face visible (1 bougie)",
+    });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    // La première bougie est dépensée : c'est la deuxième qu'on dépensera.
+    expect(toggle.closest("li")).toBe(
+      container.querySelectorAll(".candle-track__slot")[1],
+    );
+    toggle.click();
+    expect(onToggle).toHaveBeenCalledOnce();
   });
 
   it("shows nothing without any candle to draw", () => {
@@ -60,7 +89,7 @@ describe("CandleTrack", () => {
     );
 
     expect(
-      screen.getByText("Bougie bonus gagnée : 2 sur 3"),
+      screen.getByRole("group", { name: "Bougie bonus gagnée : 2 sur 3" }),
     ).toBeInTheDocument();
     expect(animate).toHaveBeenCalledOnce();
     expect(animate.mock.contexts[0]).toBe(

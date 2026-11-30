@@ -135,9 +135,11 @@ describe("PlacementScreen", () => {
     it("places it face up when asked, spending a candle", () => {
       const { gateway } = renderPlacement(anaView());
       fireEvent.click(firstCard());
-      fireEvent.click(
-        screen.getByRole("checkbox", { name: "Poser face visible (1 bougie)" }),
-      );
+      const candle = screen.getByRole("button", {
+        name: "Poser face visible (1 bougie)",
+      });
+      fireEvent.click(candle);
+      expect(candle).toHaveAttribute("aria-pressed", "true");
 
       fireEvent.click(section(/^Poser devant la section de 4 h$/));
 
@@ -208,8 +210,24 @@ describe("PlacementScreen", () => {
     it("shows the candles left", () => {
       renderPlacement(anaView());
       expect(
-        screen.getByText("2 bougies disponibles sur 2"),
+        screen.getByRole("group", { name: "2 bougies disponibles sur 2" }),
       ).toBeInTheDocument();
+    });
+
+    it("lets the player change their mind before placing", () => {
+      const { gateway } = renderPlacement(anaView());
+      fireEvent.click(firstCard());
+      const candle = screen.getByRole("button", {
+        name: "Poser face visible (1 bougie)",
+      });
+      fireEvent.click(candle);
+      fireEvent.click(candle);
+      expect(candle).toHaveAttribute("aria-pressed", "false");
+
+      fireEvent.click(section(/^Poser devant la section de 4 h$/));
+      expect(gateway.send).toHaveBeenCalledWith(
+        expect.objectContaining({ faceUp: false }),
+      );
     });
 
     it("hides the face-up option without a candle", () => {
@@ -223,12 +241,14 @@ describe("PlacementScreen", () => {
       });
 
       expect(
-        screen.queryByRole("checkbox", {
+        screen.queryByRole("button", {
           name: "Poser face visible (1 bougie)",
         }),
       ).not.toBeInTheDocument();
       expect(
-        screen.getByText("Plus de bougie sur 3, dont 1 bonus"),
+        screen.getByRole("group", {
+          name: "Plus de bougie sur 3, dont 1 bonus",
+        }),
       ).toBeInTheDocument();
     });
   });
@@ -333,9 +353,10 @@ describe("PlacementScreen", () => {
       expect(
         screen.getByRole("region", { name: "Main de ana, à son tour" }),
       ).toBeInTheDocument();
+      // Pas son tour : les bougies se regardent, elles ne se cliquent pas.
       expect(
-        screen.getByRole("checkbox", { name: "Poser face visible (1 bougie)" }),
-      ).toBeDisabled();
+        screen.queryByRole("button", { name: "Poser face visible (1 bougie)" }),
+      ).not.toBeInTheDocument();
     });
   });
 });

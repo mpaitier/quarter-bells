@@ -1,12 +1,12 @@
 /* Bougies du groupe (F-JEU-09, F-JEU-14). Dessins provisoires : les PNG de
    l'issue #56 prendront la place des tracés. */
 
+/* En haut à gauche de l'écran de jeu, en face du bouton des paramètres. */
 .candle-track {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  margin: 0;
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  z-index: 2;
 }
 
 .candle-track__slots {
@@ -29,8 +29,45 @@
   z-index: 10;
 }
 
-.candle-track__caption {
-  margin: 0;
+/* La bougie à dépenser est un bouton : rien que le dessin et son halo. */
+.candle-track__toggle {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50% / 30%;
+  background: none;
+  cursor: pointer;
+  animation: candle-halo 1.2s ease-in-out infinite alternate;
+}
+
+.candle-track__toggle:focus-visible {
+  outline: 2px solid var(--color-creme);
+  outline-offset: 2px;
+}
+
+/* Choisie : halo fixe, la bougie sera dépensée à la prochaine pose. */
+.candle-track__toggle[aria-pressed="true"] {
+  animation: none;
+  filter: drop-shadow(0 0 6px var(--color-ambre))
+    drop-shadow(0 0 2px var(--color-ambre));
+}
+
+@keyframes candle-halo {
+  from {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  to {
+    filter: drop-shadow(0 0 3px var(--color-ambre))
+      drop-shadow(0 0 7px var(--color-ambre));
+  }
+}
+
+/* Sans mouvement : le halo reste visible, il ne clignote plus. */
+@media (prefers-reduced-motion: reduce) {
+  .candle-track__toggle {
+    animation: none;
+    filter: drop-shadow(0 0 3px var(--color-ambre));
+  }
 }
 
 .candle-icon {
