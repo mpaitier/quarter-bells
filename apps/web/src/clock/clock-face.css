@@ -34,10 +34,12 @@
   fill: var(--color-laiton);
 }
 
-/* Icônes provisoires des règles, en attendant les dessins. */
+/* Icônes provisoires des règles, en attendant les dessins. Fond bleu nuit
+   plutôt qu'ardoise : le texte crème sur ardoise reste sous le contraste
+   AA (4,48 pour 4,5 attendus, NF-ACC-03). */
 .rule-icon__frame {
-  fill: var(--color-ardoise);
-  stroke: var(--color-bleu-nuit);
+  fill: var(--color-bleu-nuit);
+  stroke: var(--color-laiton);
   stroke-width: 0.4;
 }
 

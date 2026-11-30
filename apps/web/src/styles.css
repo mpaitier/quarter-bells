@@ -5,6 +5,10 @@
   --color-laiton: #b08d57;
   --color-creme: #f3ead8;
   --color-ardoise: #5b6b8c;
+  /* Familles de cartes : ambre pour Instant, violet pour Éternité. La
+     couleur n'est qu'un repère en plus du symbole (NF-ACC-01). */
+  --color-ambre: #e3a72f;
+  --color-violet: #6d4c9f;
 
   /* Le fond de la page est sombre : le navigateur adapte ses propres
      éléments (barres de défilement, champs de formulaire). */

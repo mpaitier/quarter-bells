@@ -30,7 +30,7 @@ Une ressource externe n'entre dans le repo qu'avec une licence qui autorise l'us
 - Les `.kra` passent par Git LFS (voir `.gitattributes`). Avant de commiter un nouveau `.kra`, `git lfs ls-files` doit le lister.
 - Le master PNG est commité : la CI n'a pas Krita et ne peut pas l'exporter elle-même.
 - Les formats d'icônes sont générés depuis le master par un script. Aucun ne se retouche à la main.
-- Les couleurs viennent de la palette. Après une modification de `quarter-bells.gpl`, réimporter la palette dans Krita.
+- Les couleurs viennent de la palette. Après une modification de `quarter-bells.gpl`, réimporter la palette dans Krita et reporter la couleur dans `apps/web/src/styles.css` : un test du client vérifie que les deux correspondent.
 
 ## Générer les icônes
 
