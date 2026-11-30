@@ -35,6 +35,14 @@ Les icônes, le cadran et l'aiguille actuels sont provisoires. Les dessins à la
 
 Le cadran doit respecter la géométrie du code : section 0 centrée sur 12 h, séparations à ±30° autour de chaque centre, soit à 11 h, 1 h, 3 h, 5 h, 7 h et 9 h.
 
+## Cartes et mains
+
+`src/cards/` dessine les cartes (issue #36). `CardArt` est le dessin SVG d'une carte, partagé par l'horloge et les mains pour qu'une carte ait le même aspect partout : recto crème au contour de la famille, ou dos à la couleur de la famille. Instant est ambre avec un éclair, Éternité violet avec un infini. Le symbole suffit à distinguer les familles en niveaux de gris (NF-ACC-01).
+
+`OwnHand` affiche la main du joueur, cartes face visible et sélectionnables au clavier, et sa réserve de dos en partie à 2. `OtherHand` affiche la main d'un autre joueur, de dos. Comme `ClockFace`, ces composants ne reçoivent que des données de la vue du joueur.
+
+Les couleurs viennent de la palette de `packages/assets` (ADR 0013). `test/theme/palette.test.ts` vérifie que `styles.css` les reprend à l'identique et que les paires texte sur fond respectent le contraste AA (NF-ACC-03).
+
 ## Passerelle de jeu
 
 L'écran ne parle à la partie que par le port `GameGateway` (`src/gateway/game-gateway.ts`, [ADR 0017](../../docs/adr/0017-brancher-l-ecran-sur-une-passerelle-de-jeu.md)) : il envoie des commandes et reçoit la vue de son joueur.

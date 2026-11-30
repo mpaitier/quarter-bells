@@ -201,6 +201,13 @@ describe("ClockFace", () => {
       expect(hidden.querySelector("text")).toBeNull();
     });
 
+    it("marks only the viewer's own face-down cards as placed face down", () => {
+      const { container } = renderClock(bareClock(), { placements });
+      expect(
+        container.querySelectorAll(".card-art--placed-face-down"),
+      ).toHaveLength(1);
+    });
+
     it("draws the family symbol on every card", () => {
       const { container } = renderClock(bareClock(), { placements });
       expect(

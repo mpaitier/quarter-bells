@@ -61,4 +61,47 @@ describe("ClockWorkbench", () => {
       within(section).getByRole("group", { name: "4 cartes posées" }),
     ).toBeInTheDocument();
   });
+
+  it("selects a card of the hand on click and releases it on a second click", () => {
+    renderWithTranslations(<ClockWorkbench />);
+    const hand = screen.getByRole("region", { name: "Votre main" });
+    const [card] = within(hand).getAllByRole("button");
+    if (card === undefined) {
+      throw new Error("No card in the hand");
+    }
+
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("aria-pressed", "false");
+  });
+
+  // Les mains d'exemple viennent d'une vraie distribution : le nombre de
+  // cartes suit les règles selon le nombre de joueurs.
+  it.each([
+    ["2", ["ben"], 4, 2],
+    ["3", ["ben", "cleo"], 4, 0],
+    ["4", ["ben", "cleo", "dan"], 3, 0],
+  ])(
+    "deals the sample hands of a %s-player game",
+    (count, others, handSize, reserveSize) => {
+      renderWithTranslations(<ClockWorkbench />);
+      choose("Joueurs", count);
+
+      const ownHand = screen.getByRole("region", { name: "Votre main" });
+      expect(within(ownHand).getAllByRole("button")).toHaveLength(handSize);
+      expect(
+        screen.queryAllByRole("img", { name: /face cachée$/ }).length,
+      ).toBe(
+        // Réserve du joueur, mains et réserves des autres, tous de dos.
+        reserveSize + others.length * (handSize + reserveSize),
+      );
+      for (const player of others) {
+        expect(
+          screen.getByRole("region", { name: `Main de ${player}` }),
+        ).toBeInTheDocument();
+      }
+    },
+  );
 });

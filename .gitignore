@@ -10,6 +10,9 @@ desktop.ini
 .idea/
 *.swp
 
+# Sauvegardes automatiques de Krita (« fichier.png~ ») et autres éditeurs
+*~
+
 # Secrets et configuration locale
 .env
 .env.*

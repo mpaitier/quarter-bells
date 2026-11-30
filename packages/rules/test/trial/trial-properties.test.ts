@@ -26,10 +26,15 @@ const CARDS_PER_TRIAL = 12;
 
 /**
  * Délai de la propriété « always ends in success or failure », qui joue
- * 1000 épreuves complètes. Mesurée seule : environ 1,4 s, 2,7 s avec la
+ * 1000 épreuves complètes. Mesurée seule : environ 1,6 s, 2,4 s avec la
  * couverture. Pendant pnpm check, les fichiers de tests tournent en
  * parallèle et elle a dépassé le délai par défaut de Vitest (5 s).
  * 30 s laissent une marge d'environ dix fois la mesure avec couverture.
+ *
+ * Si elle redevient lente, regarder d'abord le coût d'applyTrialAction :
+ * chaque coup en essaie jusqu'à 48. Quand l'épreuve évaluait toute la main
+ * à chaque pose (#52), elle montait à 11 s avec la couverture et dépassait
+ * les 30 s sous Windows.
  * Le délai global n'est pas relevé : il continue de détecter les tests
  * bloqués partout ailleurs.
  */

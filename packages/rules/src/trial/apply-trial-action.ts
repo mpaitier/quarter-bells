@@ -1,7 +1,6 @@
-import { requireFind } from "../arrays/require-find.js";
 import type { CardId } from "../cards/card.js";
 import { isSectionIndex } from "../clocks/section.js";
-import { listPlacementOptions } from "../evaluation/list-placement-options.js";
+import { evaluatePlacementOption } from "../evaluation/list-placement-options.js";
 import type { Violation } from "../rule-checks/violation.js";
 import { availableCandles } from "./candles.js";
 import { isPlacementComplete, resolveTrial } from "./resolve-trial.js";
@@ -103,15 +102,16 @@ function placeCard(trial: Trial, action: PlaceCardAction): TrialResult {
     return reject({ reason: "noCandleLeft" });
   }
 
-  // Même fonction que le client pour signaler les sections interdites : la
-  // règle des bornes connues (ADR 0011) n'est écrite qu'à un seul endroit.
-  // La carte est dans la main et la section existe : l'option existe.
-  const option = requireFind(
-    listPlacementOptions(trial.clock, trial.placements, seat.hand),
-    (candidate) =>
-      candidate.cardId === card.id &&
-      candidate.sectionIndex === action.sectionIndex,
-    "the option of the chosen card and section",
+  // Même décision que listPlacementOptions, que le client appelle pour
+  // signaler les sections interdites : la règle des bornes connues
+  // (ADR 0011) n'est écrite qu'à un seul endroit. Seule cette pose est
+  // évaluée, sauf si l'exception doit regarder le reste de la main.
+  const option = evaluatePlacementOption(
+    trial.clock,
+    trial.placements,
+    seat.hand,
+    card,
+    action.sectionIndex,
   );
   if (!option.permitted) {
     return reject({ reason: "ruleViolation", violations: option.violations });

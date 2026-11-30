@@ -1,4 +1,4 @@
-import { FamilyGlyph } from "./family-glyph";
+import { FamilyGlyph } from "../cards/family-glyph";
 import type { RuleText } from "./rule-text";
 
 /** Taille d'une icône de règle, dans le repère du viewBox. */

@@ -15,7 +15,8 @@ import {
   sectionHour,
   separatorAngles,
 } from "./clock-geometry";
-import { CARD_WIDTH, PlacedCardIcon } from "./placed-card-icon";
+import { CARD_WIDTH } from "../cards/card-art";
+import { PlacedCardIcon } from "./placed-card-icon";
 import { RULE_ICON_WIDTH, RuleIcon } from "./rule-icon";
 import { describeClockRules, describeSectionRule } from "./rule-text";
 import "./clock-face.css";

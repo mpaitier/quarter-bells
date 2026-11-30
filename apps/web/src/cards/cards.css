@@ -1,0 +1,170 @@
+/* Cartes et symboles des familles (issue #36). Tailles en unités SVG : une
+   carte mesure 7 × 10 unités, quelle que soit sa taille à l'écran. */
+
+.card-art__body {
+  stroke-width: 0.45;
+}
+
+/* Recto : fond crème, contour à la couleur de la famille. */
+.card-art--front .card-art__body {
+  fill: var(--color-creme);
+}
+
+.card-art--front.card-art--instant .card-art__body {
+  stroke: var(--color-ambre);
+}
+
+.card-art--front.card-art--eternity .card-art__body {
+  stroke: var(--color-violet);
+}
+
+/* Sa propre carte posée face cachée : pointillés. */
+.card-art--placed-face-down .card-art__body {
+  stroke-dasharray: 1 0.6;
+}
+
+.card-art__value {
+  fill: var(--color-bleu-nuit);
+  font-size: 3.2px;
+  font-weight: 700;
+}
+
+/* Dos : fond à la couleur de la famille. */
+.card-art--back .card-art__body {
+  stroke: var(--color-bleu-nuit);
+}
+
+.card-art--back.card-art--instant .card-art__body {
+  fill: var(--color-ambre);
+}
+
+.card-art--back.card-art--eternity .card-art__body {
+  fill: var(--color-violet);
+}
+
+.card-art__inner {
+  fill: none;
+  stroke-width: 0.25;
+}
+
+.card-art--back.card-art--instant .card-art__inner {
+  stroke: var(--color-bleu-nuit);
+}
+
+.card-art--back.card-art--eternity .card-art__inner {
+  stroke: var(--color-creme);
+}
+
+/* Symboles. Par défaut, sur fond crème : éclair ambre cerné de bleu nuit,
+   infini violet. Les paires de couleurs sont vérifiées par
+   test/theme/palette.test.ts (contraste de 3 au moins). */
+.family-glyph path {
+  stroke-linejoin: round;
+}
+
+.family-glyph--instant path {
+  fill: var(--color-ambre);
+  stroke: var(--color-bleu-nuit);
+  stroke-width: 0.8;
+}
+
+.family-glyph--eternity path {
+  fill: none;
+  stroke: var(--color-violet);
+  stroke-width: 1.4;
+}
+
+/* Sur le dos d'une carte, le symbole prend la couleur qui contraste avec
+   le fond de sa famille. */
+.card-art--back .family-glyph--instant path {
+  fill: var(--color-bleu-nuit);
+  stroke: none;
+}
+
+.card-art--back .family-glyph--eternity path {
+  stroke: var(--color-creme);
+}
+
+/* Carte en main : bouton ou image qui contient un <svg> de la carte. */
+.playing-card {
+  display: inline-block;
+  width: clamp(3.5rem, 6vw, 6rem);
+  aspect-ratio: 7 / 10;
+  padding: 0;
+  border: none;
+  background: none;
+  transition: transform 120ms ease-out;
+}
+
+.playing-card__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+button.playing-card {
+  cursor: pointer;
+}
+
+button.playing-card:focus-visible {
+  outline: 3px solid var(--color-laiton);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Carte sélectionnée : surélevée. */
+.playing-card--selected {
+  transform: translateY(-20%);
+}
+
+/* NF-ACC-02 : pas d'animation si le système demande moins de mouvements.
+   La carte reste surélevée, elle y va simplement d'un coup. */
+@media (prefers-reduced-motion: reduce) {
+  .playing-card {
+    transition: none;
+  }
+}
+
+/* Mains (issue #36). La main du joueur reste à plat, cartes côte à côte :
+   chaque nombre doit rester lisible, même quand une carte est surélevée.
+   Les mains des autres, sans nombre à lire, se chevauchent. */
+.hand {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.hand__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.hand--other {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.hand__cards {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hand--own .hand__cards {
+  gap: 0.5rem;
+}
+
+.hand--other .hand__cards > li + li,
+.hand__cards--reserve > li + li {
+  margin-left: -1rem;
+}
+
+/* Les mains des autres joueurs et les réserves : plus petites. */
+.hand--other .playing-card,
+.hand__cards--reserve .playing-card {
+  width: clamp(2.5rem, 4vw, 4rem);
+}
