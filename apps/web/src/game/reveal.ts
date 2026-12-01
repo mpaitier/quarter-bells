@@ -4,9 +4,11 @@
 // choisir ce qui est visible.
 
 import type { PlacedCard, ResolvedTrialView } from "@quarter-bells/protocol";
-import type { PlayerId } from "@quarter-bells/rules";
+import type { Clock, PlayerId } from "@quarter-bells/rules";
 
 import type { SectionSum } from "../clock/clock-face";
+import { clockRuleKey, sectionRuleKey } from "../clock/rule-keys";
+import { violatedRules } from "../clock/violated-rules";
 
 type Resolution = ResolvedTrialView["resolution"];
 
@@ -89,4 +91,49 @@ export function violationsInRevealOrder(
   return resolution.violations.toSorted(
     (a, b) => position(a.section) - position(b.section),
   );
+}
+
+/** Règles de l'horloge entourées à ce point de la révélation (clés de rule-keys.ts). */
+export interface RuleStatuses {
+  /** Non respectées : entourées de rouge. */
+  readonly violated: ReadonlySet<string>;
+  /** Respectées : entourées de vert. */
+  readonly satisfied: ReadonlySet<string>;
+}
+
+/**
+ * Les règles à entourer quand les `revealed` premières sections sont
+ * révélées. Une règle de section prend sa couleur avec sa section. Une
+ * règle centrale de l'horloge vaut pour toutes les sections : elle passe au
+ * rouge dès qu'une section révélée l'enfreint, mais n'est dite respectée
+ * qu'une fois tout révélé.
+ */
+export function ruleStatuses(
+  clock: Clock,
+  resolution: Resolution,
+  revealed: number,
+): RuleStatuses {
+  const revealedSections = resolution.sections
+    .slice(0, revealed)
+    .map((section) => section.section);
+  const violated = violatedRules(
+    clock,
+    resolution.violations.filter((violation) =>
+      revealedSections.includes(violation.section),
+    ),
+  );
+  const sectionKeys = revealedSections.flatMap((section) =>
+    (clock.sections[section]?.rules ?? []).map((_rule, index) =>
+      sectionRuleKey(section, index),
+    ),
+  );
+  const clockKeys = isRevealDone(resolution, revealed)
+    ? clock.clockRules.map((_rule, index) => clockRuleKey(index))
+    : [];
+  return {
+    violated,
+    satisfied: new Set(
+      [...sectionKeys, ...clockKeys].filter((key) => !violated.has(key)),
+    ),
+  };
 }

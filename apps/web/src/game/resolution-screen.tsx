@@ -4,7 +4,6 @@ import { FormattedMessage, useIntl } from "react-intl";
 
 import { CandleTrack } from "../candles/candle-track";
 import { ClockFace } from "../clock/clock-face";
-import { violatedRules } from "../clock/violated-rules";
 import { useSendCommand } from "../gateway/use-game-gateway";
 import { prefersReducedMotion } from "../motion/prefers-reduced-motion";
 import { describeFailure } from "./failure-text";
@@ -16,6 +15,7 @@ import {
   lastRevealedSection,
   revealedPlacements,
   revealedSums,
+  ruleStatuses,
   violationsInRevealOrder,
 } from "./reveal";
 import "./game-screen.css";
@@ -39,6 +39,7 @@ export function ResolutionScreen({ view }: ResolutionScreenProps) {
   const done = isRevealDone(resolution, revealed);
   const [animating, skip] = useRevealAnimation(revealed);
   const isHost = view.viewer === view.host;
+  const rules = ruleStatuses(view.clock, resolution, revealed);
 
   return (
     <div className="game-screen game-screen--phase">
@@ -119,14 +120,8 @@ export function ResolutionScreen({ view }: ResolutionScreenProps) {
           needleTurns={Math.max(revealed - 1, 0)}
           revealingSection={lastRevealedSection(resolution, revealed)}
           animated={animating}
-          {...(done
-            ? {
-                highlightedRules: violatedRules(
-                  view.clock,
-                  resolution.violations,
-                ),
-              }
-            : {})}
+          highlightedRules={rules.violated}
+          satisfiedRules={rules.satisfied}
         />
       </div>
     </div>

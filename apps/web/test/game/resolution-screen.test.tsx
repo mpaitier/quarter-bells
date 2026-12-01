@@ -126,6 +126,22 @@ describe("ResolutionScreen", () => {
     });
   });
 
+  it("circles in green the rules met by the revealed sections", () => {
+    const clock = clockWithRules({
+      1: [{ kind: "maxSum", params: { max: 9 } }],
+    });
+    const view = resolvedViewOf(resolvedGame(setupFor(clock)), "ana");
+    const { rerender } = renderResolution(view);
+    const rule = () =>
+      screen.getByRole("img", { name: /^La section vaut au plus 9/ });
+    expect(rule()).not.toHaveClass("rule-icon--satisfied");
+
+    // La section de 2 h est vide : elle vaut 0, au plus 9.
+    rerender({ ...view, revealedSections: 2 });
+    expect(rule()).toHaveClass("rule-icon--satisfied");
+    expect(rule()).toHaveAccessibleName("La section vaut au plus 9, respectée");
+  });
+
   describe("the animation (NF-ACC-02)", () => {
     it("plays each section, and can be skipped", () => {
       vi.useFakeTimers();

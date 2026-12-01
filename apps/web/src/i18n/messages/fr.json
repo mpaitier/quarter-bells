@@ -130,5 +130,7 @@
   "clock.sum.text.descending": "✗ {value}",
   "game.phase.revealing": "Résolution de l'horloge {position}",
   "reveal.next": "Section suivante quand tout le monde est prêt.",
-  "reveal.skip": "Passer l'animation"
+  "reveal.skip": "Passer l'animation",
+  "clock.rule.satisfied": "{rule}, respectée",
+  "clock.rule.check": "✓"
 }

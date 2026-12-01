@@ -56,6 +56,8 @@ interface ClockFaceProps {
   readonly forbiddenSections?: ReadonlySet<number>;
   /** Règles mises en avant après un refus (clés de rule-keys.ts). */
   readonly highlightedRules?: ReadonlySet<string>;
+  /** Règles respectées par les sections révélées (clés de rule-keys.ts). */
+  readonly satisfiedRules?: ReadonlySet<string>;
   /**
    * Somme de chaque section, une fois toutes les cartes révélées
    * (F-JEU-12). Absente pendant la Pose : les cartes cachées n'ont pas de
@@ -107,6 +109,7 @@ export function ClockFace({
   onSelectSection,
   forbiddenSections = NO_SECTIONS,
   highlightedRules = NO_RULES,
+  satisfiedRules = NO_RULES,
   sectionSums,
   needleTurns = 0,
   revealingSection,
@@ -193,6 +196,9 @@ export function ClockFace({
                   highlighted={highlightedRules.has(
                     sectionRuleKey(section.index, position),
                   )}
+                  satisfied={satisfiedRules.has(
+                    sectionRuleKey(section.index, position),
+                  )}
                 />
               );
             })}
@@ -251,6 +257,9 @@ export function ClockFace({
               y={CLOCK_RULES_ORIGIN.y}
               highlighted={highlightedRules.has(
                 // Le plafond levé passe avant les règles centrales.
+                clockRuleKey(position - (clock.noMaxSum ? 1 : 0)),
+              )}
+              satisfied={satisfiedRules.has(
                 clockRuleKey(position - (clock.noMaxSum ? 1 : 0)),
               )}
             />

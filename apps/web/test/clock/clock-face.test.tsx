@@ -51,6 +51,7 @@ function renderClock(
     onSelectSection?: (sectionIndex: number) => void;
     forbiddenSections?: ReadonlySet<number>;
     highlightedRules?: ReadonlySet<string>;
+    satisfiedRules?: ReadonlySet<string>;
   } = {},
 ) {
   return renderWithTranslations(
@@ -344,6 +345,30 @@ describe("ClockFace", () => {
           name: "Pas de plafond de 24 : une section peut valoir plus de 24",
         }),
       ).not.toHaveClass("rule-icon--highlighted");
+    });
+  });
+
+  describe("rules met at the Resolution", () => {
+    it("circles them in green, with a check mark", () => {
+      const clock = clockWithRules(
+        { 1: [{ kind: "maxSum", params: { max: 9 } }] },
+        { clockRules: [{ kind: "maxSum", params: { max: 20 } }] },
+      );
+      const { container } = renderClock(clock, {
+        satisfiedRules: new Set(["section:1:0", "clock:0"]),
+      });
+
+      expect(
+        screen.getByRole("img", {
+          name: "La section vaut au plus 9, respectée",
+        }),
+      ).toHaveClass("rule-icon--satisfied");
+      expect(
+        screen.getByRole("img", {
+          name: "Chaque section vaut au plus 20, respectée",
+        }),
+      ).toHaveClass("rule-icon--satisfied");
+      expect(container.querySelectorAll(".rule-icon__check")).toHaveLength(2);
     });
   });
 
