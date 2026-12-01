@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { GameGatewayProvider } from "../game-gateway-provider";
 import { useGatewayView } from "../use-game-gateway";
 import { HandoffScreen } from "./handoff-screen";
+import { LocalEndScreen } from "./local-end-screen";
 import { createLocalGameSession } from "./local-game-session";
 
 interface LocalGameProps {
@@ -17,6 +18,8 @@ interface LocalGameProps {
   readonly children: ReactNode;
   /** Outils propres au mode local, rendus au-dessus de l'écran de jeu. */
   readonly toolbar?: (controls: LocalControls) => ReactNode;
+  /** Lance une nouvelle partie, depuis l'écran de fin du mode local. */
+  readonly onNewGame: () => void;
 }
 
 /** Ce que le mode local permet en plus de l'écran de jeu. */
@@ -24,8 +27,9 @@ export interface LocalControls {
   /** Tous les joueurs se déclarent prêts, chacun par sa passerelle. */
   readonly everyoneReady: () => void;
   /**
-   * La partie attend que tous se déclarent prêts : Discussion, ou
-   * révélation de la Résolution (ADR 0021). everyoneReady a un effet.
+   * La partie attend que tous se déclarent prêts : Discussion, révélation
+   * de la Résolution (ADR 0021) ou fin de chapitre. everyoneReady a un
+   * effet.
    */
   readonly awaitingReady: boolean;
   /**
@@ -50,7 +54,12 @@ export interface LocalControls {
  * Avant chaque tour de la Pose, un écran de passage cache la table : le
  * joueur suivant prend l'appareil et révèle sa main lui-même (issue #38).
  */
-export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
+export function LocalGame({
+  setup,
+  children,
+  toolbar,
+  onNewGame,
+}: LocalGameProps) {
   // Une session par configuration : la créer dans un état initial, pas à
   // chaque rendu.
   const [session] = useState(() => createLocalGameSession(setup));
@@ -91,7 +100,13 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
     awaitingReady: awaitingReady(hostView),
     shownPlayer,
     showPlayer: setShownPlayer,
-    canChoosePlayer: hostView !== undefined && hostView.phase !== "placement",
+    // Ni pendant la Pose (c'est le joueur du tour), ni une fois la partie
+    // finie (l'écran de fin est le même pour tous).
+    canChoosePlayer:
+      hostView !== undefined &&
+      hostView.phase !== "placement" &&
+      hostView.phase !== "completed" &&
+      hostView.phase !== "ended",
     players: setup.turnOrder,
     everyoneReady: () => {
       for (const player of setup.turnOrder) {
@@ -103,7 +118,9 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
   return (
     <>
       {toolbar?.(controls)}
-      {handoff ? (
+      {hostView?.phase === "completed" || hostView?.phase === "ended" ? (
+        <LocalEndScreen ending={hostView.phase} onNewGame={onNewGame} />
+      ) : handoff ? (
         <HandoffScreen
           player={active}
           onReveal={() => {
@@ -123,6 +140,7 @@ export function LocalGame({ setup, children, toolbar }: LocalGameProps) {
 function awaitingReady(view: PlayerView | undefined): boolean {
   switch (view?.phase) {
     case "discussion":
+    case "chapterCompleted":
       return true;
     case "succeeded":
     case "failed":
@@ -130,7 +148,6 @@ function awaitingReady(view: PlayerView | undefined): boolean {
       return view.revealedSections < view.trial.resolution.sections.length;
     case "announcing":
     case "placement":
-    case "chapterCompleted":
     case "completed":
     case "ended":
     case undefined:

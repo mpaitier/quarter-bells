@@ -7,6 +7,7 @@ import { ClockFace } from "../clock/clock-face";
 import { useSendCommand } from "../gateway/use-game-gateway";
 import { prefersReducedMotion } from "../motion/prefers-reduced-motion";
 import { describeFailure } from "./failure-text";
+import { Outcome } from "./outcome";
 import { PhaseSteps } from "./phase-steps";
 import { ReadyButton } from "./ready-button";
 import { ReadyStatuses } from "./ready-statuses";
@@ -38,7 +39,6 @@ export function ResolutionScreen({ view }: ResolutionScreenProps) {
   const revealed = view.revealedSections;
   const done = isRevealDone(resolution, revealed);
   const [animating, skip] = useRevealAnimation(revealed);
-  const isHost = view.viewer === view.host;
   const rules = ruleStatuses(view.clock, resolution, revealed);
 
   return (
@@ -76,29 +76,7 @@ export function ResolutionScreen({ view }: ResolutionScreenProps) {
             />
           </>
         )}
-
-        {done && isHost && view.phase === "succeeded" ? (
-          <button
-            type="button"
-            onClick={() => {
-              send({ type: "continue" });
-            }}
-          >
-            <FormattedMessage id="game.action.continue" />
-          </button>
-        ) : null}
-
-        {done && isHost && view.phase !== "succeeded" ? (
-          // Mode local : seul « retenter » est proposé (roadmap.md).
-          <button
-            type="button"
-            onClick={() => {
-              send({ type: "retry" });
-            }}
-          >
-            <FormattedMessage id="game.action.retry" />
-          </button>
-        ) : null}
+        {done ? <Outcome view={view} /> : null}
       </div>
 
       <ResolutionCandles

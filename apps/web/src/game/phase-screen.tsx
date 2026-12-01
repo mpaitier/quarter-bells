@@ -8,6 +8,8 @@ import { FormattedMessage, useIntl } from "react-intl";
 import { CandleTrack } from "../candles/candle-track";
 import { ClockFace } from "../clock/clock-face";
 import { useSendCommand } from "../gateway/use-game-gateway";
+import { ConfirmButton } from "./confirm-button";
+import "./outcome.css";
 import { PhaseSteps } from "./phase-steps";
 import { ReadyButton } from "./ready-button";
 import { ReadyStatuses } from "./ready-statuses";
@@ -59,6 +61,10 @@ export function PhaseScreen({ view }: PhaseScreenProps) {
           </button>
         ) : null}
 
+        {view.phase === "chapterCompleted" ? (
+          <ChapterCompleted chapter={view.chapterNumber} isHost={isHost} />
+        ) : null}
+
         {view.phase === "discussion" || view.phase === "chapterCompleted" ? (
           <>
             <ReadyButton
@@ -104,6 +110,43 @@ function PhaseCandles({ view }: PhaseScreenProps) {
     case "ended":
       return null;
   }
+}
+
+interface ChapterCompletedProps {
+  readonly chapter: number;
+  readonly isHost: boolean;
+}
+
+/**
+ * Fin de chapitre (F-JEU-19) : félicitations, puis chacun se déclare prêt
+ * pour le chapitre suivant. L'hôte peut aussi arrêter là.
+ */
+function ChapterCompleted({ chapter, isHost }: ChapterCompletedProps) {
+  const intl = useIntl();
+  const send = useSendCommand();
+  return (
+    <div className="outcome outcome--succeeded">
+      {/* Illustration provisoire, comme après une épreuve (issue #56). */}
+      <span className="outcome__illustration" aria-hidden="true">
+        {intl.formatMessage({ id: "outcome.symbol.succeeded" })}
+      </span>
+      <p className="outcome__message">
+        {intl.formatMessage(
+          { id: "chapter.congrats" },
+          { chapter, next: chapter + 1 },
+        )}
+      </p>
+      {isHost ? (
+        <ConfirmButton
+          label={intl.formatMessage({ id: "game.action.stop" })}
+          question={intl.formatMessage({ id: "confirm.stop" })}
+          onConfirm={() => {
+            send({ type: "stop" });
+          }}
+        />
+      ) : null}
+    </div>
+  );
 }
 
 interface AnnouncementProps {

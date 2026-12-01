@@ -1,0 +1,45 @@
+/* Issue d'une épreuve, après la révélation (issue #42). */
+.outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Illustration provisoire : un symbole dans un rond, en attendant les
+   dessins (issue #56). Le message dit la même chose. */
+.outcome__illustration {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 3px solid var(--color-creme);
+  border-radius: 50%;
+  color: var(--color-creme);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.outcome--succeeded .outcome__illustration {
+  background: var(--color-vert);
+}
+
+.outcome--failed .outcome__illustration,
+.outcome--runLost .outcome__illustration {
+  background: var(--color-rouge);
+}
+
+.outcome__message,
+.outcome__waiting {
+  margin: 0;
+  text-align: center;
+}
+
+.outcome__decisions,
+.confirm-button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}

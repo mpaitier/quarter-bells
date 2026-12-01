@@ -238,15 +238,86 @@ describe("ResolutionScreen", () => {
       expect(
         screen.getByRole("group", { name: "2 bougies bonus sur 3" }),
       ).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "Horloge suivante" }));
+      // L'épreuve de test est la seule horloge de son chapitre.
+      fireEvent.click(
+        screen.getByRole("button", { name: "Terminer le chapitre" }),
+      );
       expect(gateway.send).toHaveBeenCalledWith({ type: "continue" });
     });
 
-    it("gives no decision to the other players", () => {
+    it("gives no decision to the other players, and says who decides", () => {
       renderResolution({ ...revealedView(), viewer: "ben" });
       expect(
         screen.queryByRole("button", { name: "Retenter l'horloge" }),
       ).not.toBeInTheDocument();
+      expect(screen.getByText("ana choisit la suite.")).toBeInTheDocument();
+    });
+  });
+
+  // Issue #42 : la décision prévue par les règles, selon l'issue.
+  describe("the host decision", () => {
+    it("goes on to the next clock after a success", () => {
+      const view = revealedView();
+      const { gateway } = renderResolution({
+        ...view,
+        phase: "succeeded",
+        clockCount: 4,
+      });
+      expect(
+        screen.getByText(
+          "Bravo, l'horloge est réussie ! Les bougies bonus repartent à zéro.",
+        ),
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Horloge suivante" }));
+      expect(gateway.send).toHaveBeenCalledWith({ type: "continue" });
+    });
+
+    it("retries or suspends after a failure (F-JEU-15)", () => {
+      const { gateway } = renderResolution(revealedView());
+      expect(
+        screen.getByText(
+          "Raté, mais le groupe gagne une bougie bonus pour la suite.",
+        ),
+      ).toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Mettre en suspens" }),
+      );
+      // Une décision sans retour se confirme.
+      expect(gateway.send).not.toHaveBeenCalled();
+      fireEvent.click(
+        within(
+          screen.getByRole("group", { name: "Mettre la partie en suspens ?" }),
+        ).getByRole("button", { name: "Confirmer" }),
+      );
+      expect(gateway.send).toHaveBeenCalledWith({ type: "stop" });
+    });
+
+    it("retries, restarts the chapter or stops after a lost run (F-JEU-16)", () => {
+      const { gateway } = renderResolution({
+        ...revealedView(),
+        phase: "runLost",
+      });
+      expect(
+        screen.getByText(
+          "Le groupe avait déjà toutes ses bougies bonus : la run est perdue.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Retenter l'horloge" }),
+      ).toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Recommencer le chapitre" }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
+      expect(gateway.send).toHaveBeenCalledWith({ type: "restartChapter" });
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Arrêter la partie" }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
+      expect(gateway.send).toHaveBeenCalledWith({ type: "stop" });
     });
   });
 });

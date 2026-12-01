@@ -48,6 +48,12 @@ export function LocalPlay({
   // Nouvelle configuration : nouvelle partie, rien n'est repris.
   const gameKey = [playerCount, seed].join("-");
 
+  // Nouvelle graine et nouvel ordre de passage : rien n'est repris.
+  const newGame = () => {
+    setSeed(randomSeed());
+    setTurnOrder(undefined);
+  };
+
   const toolbar = (controls?: LocalControls) => (
     <div
       className="local-play__toolbar"
@@ -120,13 +126,7 @@ export function LocalPlay({
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={() => {
-                setSeed(randomSeed());
-                setTurnOrder(undefined);
-              }}
-            >
+            <button type="button" onClick={newGame}>
               <FormattedMessage id="local.newGame" />
             </button>
           </div>
@@ -148,6 +148,7 @@ export function LocalPlay({
           key={gameKey}
           setup={createLocalSetup(playerCount, seed, turnOrder)}
           toolbar={toolbar}
+          onNewGame={newGame}
         >
           <GameScreen />
         </LocalGame>
