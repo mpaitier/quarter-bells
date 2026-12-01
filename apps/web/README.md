@@ -51,7 +51,7 @@ Les couleurs viennent de la palette de `packages/assets` (ADR 0013). `test/theme
 
 Avant la partie, `src/turn-order/` fait choisir l'ordre de passage rang par rang : on désigne un joueur ou on tire au hasard (F-JEU-05). Le choix se fait hors du moteur, qui reçoit un ordre complet ([ADR 0020](../../docs/adr/0020-fixer-l-ordre-de-passage-avant-la-partie.md)) ; le composant ne dépend pas du mode local, pour resservir dans la salle du J3.
 
-Les réglages du joueur (pour l'instant, le guidage des poses) sont gardés dans le `localStorage` du navigateur par `src/settings/`. Si le stockage manque ou échoue, les réglages par défaut s'appliquent et le jeu continue.
+Le menu de l'écran (`src/menu/game-menu.tsx`) est un bouton « burger » en haut à gauche, qui déplie un panneau sur toute la hauteur de l'écran. Il appartient à la page qui accueille l'écran de jeu : en local, il contient le nombre de joueurs, « Nouvelle partie » et les paramètres. Les réglages du joueur (pour l'instant, le guidage des poses) sont gardés dans le `localStorage` du navigateur par `src/settings/`. Si le stockage manque ou échoue, les réglages par défaut s'appliquent et le jeu continue.
 
 ### Bougies
 

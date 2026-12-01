@@ -9,7 +9,7 @@
   gap: 0.5rem;
   height: 100%;
   min-height: 0;
-  padding: 0.5rem 1rem 1rem;
+  padding: 0.5rem 1rem 0.25rem;
 }
 
 .game-screen--placement {
@@ -145,15 +145,18 @@
   text-align: center;
 }
 
+/* La main du joueur, en bas. Rien ne s'y ajoute ni ne s'en retire quand il
+   choisit une carte : la carte choisie se surélève par transformation, la
+   consigne n'est que pour les lecteurs d'écran, et le refus s'affiche
+   par-dessus la table. L'horloge garde donc sa taille et sa place. */
 .game-screen__own {
   grid-area: own;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
 }
 
-.game-screen__controls,
 .game-screen__actions {
   display: flex;
   flex-wrap: wrap;
@@ -177,18 +180,22 @@
   font-size: 1.25rem;
 }
 
-/* Hauteur réservée même vide : l'horloge ne saute pas à chaque refus. */
+/* Message de refus, au-dessus de la main, par-dessus la table. */
 .game-screen__rejection {
-  max-width: 40rem;
-  min-height: 1.6rem;
-  padding: 0.25rem 0.75rem;
-  border: 2px solid transparent;
-  border-radius: 6px;
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: min(40rem, 90vw);
+  transform: translateX(-50%);
   text-align: center;
 }
 
 .game-screen__rejection:not(:empty) {
-  border-color: #e74c3c;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid #e74c3c;
+  border-radius: 6px;
   background: var(--color-bleu-nuit);
 }
 

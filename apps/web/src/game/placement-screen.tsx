@@ -5,7 +5,7 @@ import {
   type PlayerId,
 } from "@quarter-bells/rules";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { FormattedMessage, useIntl } from "react-intl";
+import { useIntl } from "react-intl";
 
 import { CandleTrack } from "../candles/candle-track";
 import { describeHandCard } from "../cards/card-label";
@@ -188,15 +188,9 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
             {...(myTurn && !dealing ? { onSelect: selectCard } : {})}
           />
 
-          <div className="game-screen__controls">
-            {selected === undefined ? null : (
-              <button type="button" onClick={cancel}>
-                <FormattedMessage id="game.cancelSelection" />
-              </button>
-            )}
-          </div>
-
-          <p className="game-screen__hint" role="status">
+          {/* La consigne n'est lue que par les lecteurs d'écran : à l'écran,
+              la carte surélevée et les sections suffisent. */}
+          <p className="game-screen__hint visually-hidden" role="status">
             {selected === undefined
               ? intl.formatMessage({ id: "game.hint.chooseCard" })
               : intl.formatMessage(
@@ -212,8 +206,8 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
           </p>
 
           {/* Zone toujours présente : un lecteur d'écran n'annonce un message
-            que si sa zone existait avant, et l'horloge ne saute pas quand
-            un refus s'affiche. */}
+            que si sa zone existait avant. Elle s'affiche par-dessus la
+            table, au-dessus de la main : l'horloge ne bouge pas. */}
           <p className="game-screen__rejection" role="alert">
             {rejection === undefined
               ? null

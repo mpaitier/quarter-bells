@@ -137,6 +137,5 @@
   "menu.title": "Menu",
   "menu.close": "Fermer le menu",
   "menu.closeSymbol": "✕",
-  "local.section": "Partie locale",
-  "game.cancelSelection": "Annuler la sélection"
+  "local.section": "Partie locale"
 }
