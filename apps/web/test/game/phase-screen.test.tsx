@@ -1,4 +1,5 @@
 import type {
+  ChapterCompletedView,
   PlacementView,
   PlayerView,
   ResolvedView,
@@ -48,6 +49,53 @@ describe("PhaseScreen", () => {
     );
 
     expect(gateway.send).toHaveBeenCalledWith({ type: "endAnnouncement" });
+  });
+
+  // F-JEU-19 : félicitations, puis chacun se déclare prêt.
+  describe("at the end of a chapter", () => {
+    function chapterCompletedView(viewer: string): ChapterCompletedView {
+      // Une vue d'annonce, passée en fin de chapitre : les champs communs
+      // sont les mêmes.
+      return {
+        ...viewOf(createGame(SETUP), viewer, "announcing"),
+        phase: "chapterCompleted",
+        readyPlayers: ["ben"],
+      };
+    }
+
+    it("congratulates the players and asks them to get ready", () => {
+      const gateway = renderPhase(chapterCompletedView("ana"));
+
+      expect(
+        screen.getByRole("heading", { name: "Chapitre 1 terminé" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/^Bravo, les quatre horloges du chapitre 1/),
+      ).toHaveTextContent("Déclarez-vous prêts pour le chapitre 2.");
+      expect(screen.getByText("ben est prêt")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Je suis prêt" }));
+      expect(gateway.send).toHaveBeenCalledWith({
+        type: "setReady",
+        ready: true,
+      });
+    });
+
+    it("lets the host stop there, after confirming", () => {
+      const gateway = renderPhase(chapterCompletedView("ana"));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Arrêter la partie" }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Confirmer" }));
+      expect(gateway.send).toHaveBeenCalledWith({ type: "stop" });
+    });
+
+    it("lets only the host stop", () => {
+      renderPhase(chapterCompletedView("ben"));
+      expect(
+        screen.queryByRole("button", { name: "Arrêter la partie" }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it("gives no host action to the other players", () => {
