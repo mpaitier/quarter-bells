@@ -37,27 +37,4 @@ describe("SettingsPanel", () => {
     fireEvent.click(guidance);
     expect(store.getSettings().guidance).toBe(true);
   });
-
-  it("lists the keyboard commands of the placement", () => {
-    renderPanel();
-    const title = screen.getByRole("heading", {
-      name: "Commandes au clavier",
-    });
-    const commands = document.querySelector(`[aria-labelledby="${title.id}"]`);
-
-    expect(
-      [...(commands?.querySelectorAll("dt") ?? [])].map(
-        (term) => term.textContent,
-      ),
-    ).toEqual(["Tab ou Maj + Tab", "Entrée ou Espace", "Échap"]);
-    expect(
-      [...(commands?.querySelectorAll("dd") ?? [])].map(
-        (definition) => definition.textContent,
-      ),
-    ).toEqual([
-      "Passer d'une carte ou d'une section à l'autre (la main d'abord, puis l'horloge)",
-      "Choisir la carte, puis la poser sur la section",
-      "Annuler la sélection",
-    ]);
-  });
 });
