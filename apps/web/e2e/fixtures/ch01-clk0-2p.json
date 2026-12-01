@@ -1,0 +1,105 @@
+{
+  "description": "Pose gagnante de ch01-clk0 (packages/rules/test/clock-solutions), remise dans l'ordre des tours. Valeurs 1, 2, 3, 5, 24, 25 depuis la section 0 : ordre croissant. La section 1 a une Éternité (2), la section 4 exactement 2 cartes (Instant 12 et Éternité 12). La section 5 dépasse 24, permis par noMaxSum.",
+  "clock": "ch01-clk0",
+  "seed": 3632208,
+  "playerCount": 2,
+  "turnOrder": ["ana", "ben"],
+  "turns": [
+    {
+      "player": "ana",
+      "card": {
+        "family": "instant",
+        "value": 7
+      },
+      "section": 5
+    },
+    {
+      "player": "ben",
+      "card": {
+        "family": "instant",
+        "value": 3
+      },
+      "section": 2
+    },
+    {
+      "player": "ana",
+      "card": {
+        "family": "eternity",
+        "value": 12
+      },
+      "section": 4
+    },
+    {
+      "player": "ben",
+      "card": {
+        "family": "instant",
+        "value": 6
+      },
+      "section": 5
+    },
+    {
+      "player": "ana",
+      "card": {
+        "family": "eternity",
+        "value": 3
+      },
+      "section": 5
+    },
+    {
+      "player": "ben",
+      "card": {
+        "family": "eternity",
+        "value": 4
+      },
+      "section": 5
+    },
+    {
+      "player": "ana",
+      "card": {
+        "family": "instant",
+        "value": 1
+      },
+      "section": 0
+    },
+    {
+      "player": "ben",
+      "card": {
+        "family": "eternity",
+        "value": 1
+      },
+      "section": 3
+    },
+    {
+      "player": "ana",
+      "card": {
+        "family": "eternity",
+        "value": 2
+      },
+      "section": 1
+    },
+    {
+      "player": "ben",
+      "card": {
+        "family": "instant",
+        "value": 12
+      },
+      "section": 4
+    },
+    {
+      "player": "ana",
+      "card": {
+        "family": "instant",
+        "value": 4
+      },
+      "section": 3
+    },
+    {
+      "player": "ben",
+      "card": {
+        "family": "instant",
+        "value": 5
+      },
+      "section": 5
+    }
+  ]
+}

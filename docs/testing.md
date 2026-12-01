@@ -147,10 +147,17 @@ Autres scénarios obligatoires :
 
 Playwright ouvre plusieurs contextes de navigateur, un par joueur, et joue une épreuve entière à travers l'interface. Ces tests sont lents et fragiles par nature : ils couvrent uniquement les parcours principaux, jamais les cas limites, qui sont testés plus bas.
 
-Parcours couverts :
+Parcours couverts au J2, en mode local (issue #44) :
+
+- réussir une épreuve à 2 joueurs, avec une graine fixée par l'adresse et les poses gagnantes de `packages/rules/test/clock-solutions` remises dans l'ordre des tours (`apps/web/e2e/fixtures/`) ;
+- échouer une épreuve et voir la bougie bonus apparaître ;
+- voir une pose refusée, puis le guidage, puis poser librement sans guidage.
+
+Le scénario de l'épreuve réussie est rejoué dans le moteur par un test Vitest (`apps/web/test/e2e-scenario/`) : si la distribution ou les règles changent, ce test échoue avant Playwright, avec un message clair.
+
+Parcours prévus au J3 :
 
 - créer une salle, la rejoindre à 2, jouer et réussir une épreuve ;
-- échouer une épreuve et voir la bougie bonus apparaître ;
 - un joueur se déconnecte pendant son tour, la partie se met en pause, il revient.
 
 ## Organisation des fichiers
