@@ -9,6 +9,10 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
 
+    // Vite charge vite.config.ts avec Node, qui exige l'extension des imports
+    // relatifs (./pages-headers.ts). Possible ici puisque tsc n'émet rien.
+    "allowImportingTsExtensions": true,
+
     // JSX transformé par le runtime automatique de React : pas besoin
     // d'importer React dans chaque fichier .tsx.
     "jsx": "react-jsx",
@@ -17,8 +21,9 @@
     // Ce sont les seuls types globaux : toujours aucune API de Node dans src/.
     "types": ["vite/client"]
   },
-  // vite.config.ts est inclus pour que tsc et ESLint le vérifient aussi.
-  // Il n'utilise aucune API de Node, il n'a donc pas besoin de "types": ["node"].
+  // vite.config.ts et pages-headers.ts sont inclus pour que tsc et ESLint les
+  // vérifient aussi. Ils n'utilisent aucune API de Node, ils n'ont donc pas
+  // besoin de "types": ["node"].
   // Les tests ont leur propre test/tsconfig.json.
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "pages-headers.ts"]
 }
