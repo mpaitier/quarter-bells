@@ -96,21 +96,21 @@ stateDiagram-v2
 
 - **Les commandes refusées.** Une commande invalide dans l'état courant (poser une carte pendant la Discussion, une décision d'hôte envoyée par un autre joueur) est rejetée sans changer l'état.
 - **La présence des joueurs.** Les vérifications d'inactivité sont gérées au niveau de la salle (voir [le cycle de vie d'une salle](lobby-state.md)).
-- **La distribution et la Résolution.** Elles sont instantanées. Quand le dernier joueur se déclare prêt, les cartes sont distribuées dans la même commande et la partie passe directement à `Placement`. La dernière carte posée déclenche l'évaluation et le passage direct à `Succeeded`, `Failed` ou `RunLost`. La distribution et la révélation section par section ne sont que des animations du client.
+- **La distribution et la Résolution.** Elles sont instantanées. Quand le dernier joueur se déclare prêt, les cartes sont distribuées dans la même commande et la partie passe directement à `Placement`. La dernière carte posée déclenche l'évaluation et le passage direct à `Succeeded`, `Failed` ou `RunLost`. La distribution n'est qu'une animation du client. La révélation, elle, avance section par section quand tous les joueurs sont prêts ; les décisions de l'hôte, sauf « arrêter », attendent qu'elle soit finie ([ADR 0021](../adr/0021-reveler-la-resolution-au-rythme-du-groupe.md)).
 - **Les déconnexions hors du tour du joueur.** Un joueur déconnecté pendant la Discussion ou pendant le tour d'un autre ne met pas la partie en pause. Elle ne s'arrête que quand son tour arrive.
 
 ## Dans le code
 
 Correspondance avec la `phase` d'une partie dans `packages/game`, et ce qui reste à faire.
 
-| État du diagramme                | Dans `packages/game`                                                                                                                           |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SessionSetup`                   | Absent : le serveur (J3) ou l'adaptateur local (J2) fournit la configuration à `createGame`.                                                   |
-| `Announcing`                     | `announcing`. L'hôte y met fin avec `endAnnouncement`.                                                                                         |
-| `Discussion`                     | `discussion`, avec `setReady`. Le choix de la section de départ (F-JEU-17) n'existe pas encore : la section par défaut de l'horloge est jouée. |
-| `Placement`                      | `placement`, avec `placeCard` transmis au reducer d'épreuve. La réserve à 2 joueurs est gérée par `packages/rules`, la pause par le serveur.   |
-| `Succeeded`, `Failed`, `RunLost` | `succeeded`, `failed`, `runLost`, avec l'épreuve résolue. Les bougies bonus se lisent dans `bonusCandlesAfter`.                                |
-| `ChapterCompleted`               | `chapterCompleted`, avec `setReady`.                                                                                                           |
-| `Completed`, `Ended`             | `completed`, `ended`.                                                                                                                          |
+| État du diagramme                | Dans `packages/game`                                                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SessionSetup`                   | Absent : le serveur (J3) ou l'adaptateur local (J2) fournit la configuration à `createGame`.                                                                                  |
+| `Announcing`                     | `announcing`. L'hôte y met fin avec `endAnnouncement`.                                                                                                                        |
+| `Discussion`                     | `discussion`, avec `setReady`. Le choix de la section de départ (F-JEU-17) n'existe pas encore : la section par défaut de l'horloge est jouée.                                |
+| `Placement`                      | `placement`, avec `placeCard` transmis au reducer d'épreuve. La réserve à 2 joueurs est gérée par `packages/rules`, la pause par le serveur.                                  |
+| `Succeeded`, `Failed`, `RunLost` | `succeeded`, `failed`, `runLost`, avec l'épreuve résolue, les sections révélées et `setReady` pour révéler la suivante. Les bougies bonus se lisent dans `bonusCandlesAfter`. |
+| `ChapterCompleted`               | `chapterCompleted`, avec `setReady`.                                                                                                                                          |
+| `Completed`, `Ended`             | `completed`, `ended`.                                                                                                                                                         |
 
 Décisions de l'hôte disponibles : `continue`, `retry` (après `Failed` ou `RunLost`), `restartChapter` (après `RunLost`) et `stop`. Restent à faire au J4 : la mise en suspens (F-JEU-15), le mode hors sauvegarde (F-JEU-23) et donc « recommencer le chapitre » depuis `Succeeded` ou `Failed`, ainsi que « mettre fin à la progression ». Sans progression sauvegardée, `stop` en tient lieu après une run perdue et mène à `ended`.

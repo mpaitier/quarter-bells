@@ -39,6 +39,7 @@ export function describeRejection(
     case "unknownPlayer":
     case "wrongPhase":
     case "notHost":
+    case "revealInProgress":
       return intl.formatMessage({ id: `rejection.${rejection.reason}` });
   }
 }

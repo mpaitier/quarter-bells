@@ -1,0 +1,82 @@
+/* Menu de l'écran de jeu : bouton en haut à gauche, panneau sur toute la
+   hauteur de l'écran, par-dessus la table. */
+
+.game-menu__burger {
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  z-index: 21;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.game-menu__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: rgb(0 0 0 / 35%);
+}
+
+.game-menu__panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: min(22rem, 85vw);
+  padding: 3.5rem 1.25rem 1.5rem;
+  overflow-y: auto;
+  border-right: 2px solid var(--color-laiton);
+  background: var(--color-bleu-nuit);
+  animation: menu-in 0.2s ease-out;
+}
+
+.game-menu__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.game-menu__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Une section du menu : un titre, puis ses réglages. */
+.game-menu__section + .game-menu__section {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-ardoise);
+}
+
+.game-menu__section-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.game-menu__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.game-menu__row + .game-menu__row {
+  margin-top: 0.75rem;
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-menu__panel {
+    animation: none;
+  }
+}

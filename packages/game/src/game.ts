@@ -78,12 +78,25 @@ export interface PlacementGame extends GameCommon {
 }
 
 /**
- * L'épreuve est résolue et attend la décision de l'hôte. Les bougies bonus
- * se lisent dans `trial.bonusCandlesAfter`, sans être recopiées.
+ * L'épreuve est résolue : le groupe découvre les sections une par une, puis
+ * l'hôte décide de la suite. Les bougies bonus se lisent dans
+ * `trial.bonusCandlesAfter`, sans être recopiées.
  */
 export interface ResolvedGame extends GameCommon {
   readonly phase: ResolvedTrial["phase"];
   readonly trial: ResolvedTrial;
+  /**
+   * Sections déjà révélées, dans l'ordre de révélation du rapport (ADR
+   * 0021). La section de départ l'est dès la Résolution.
+   */
+  readonly revealedSections: number;
+  /** Joueurs prêts à révéler la section suivante. */
+  readonly readyPlayers: readonly PlayerId[];
+}
+
+/** Toutes les sections de l'épreuve sont révélées : l'hôte peut décider. */
+export function isFullyRevealed(game: ResolvedGame): boolean {
+  return game.revealedSections >= game.trial.resolution.sections.length;
 }
 
 /** La dernière horloge du chapitre est réussie : chaque joueur se déclare prêt. */

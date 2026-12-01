@@ -14,7 +14,9 @@ export type GameRejection =
   /** L'action n'a pas de sens dans la phase actuelle. */
   | { readonly reason: "wrongPhase" }
   /** Action réservée à l'hôte. */
-  | { readonly reason: "notHost" };
+  | { readonly reason: "notHost" }
+  /** La révélation n'est pas finie : l'hôte ne peut pas encore décider (ADR 0021). */
+  | { readonly reason: "revealInProgress" };
 
 /**
  * Résultat d'une action. Un refus ne contient pas de partie : l'appelant

@@ -1,7 +1,8 @@
 // Places autour de la table (issue #40) : le joueur qui regarde est en bas,
 // les autres suivent l'ordre de passage dans le sens des aiguilles d'une
 // montre, à intervalles égaux. Face à face à 2, tous les 120° à 3, tous les
-// 90° à 4.
+// 90° à 4. À l'écran, chaque angle devient une case de la grille de la
+// table (seatArea).
 
 import type { PlayerId } from "@quarter-bells/rules";
 
@@ -31,25 +32,30 @@ export function tableSeats(
   });
 }
 
-/** Rayon du cercle des places, en pourcentage de la table. */
-const SEAT_RADIUS = 40;
-
-/** Centre d'une place, en pourcentage de la largeur et de la hauteur de la table. */
-export interface SeatPosition {
-  readonly left: number;
-  readonly top: number;
-}
+/**
+ * Case de la table où s'assoit un joueur, autour de l'horloge. La table est
+ * une grille : l'horloge a sa case, chaque place la sienne, si bien qu'une
+ * main ne peut jamais recouvrir les cartes posées devant l'horloge.
+ */
+export type SeatArea = "top" | "top-left" | "top-right" | "left" | "right";
 
 /**
- * Centre d'une place sur la table. Le cercle suit la forme de la table :
- * sur un écran large, les places de côté s'écartent de l'horloge.
+ * La case d'une place, d'après son angle : en face (0°), sur les côtés
+ * (90° et 270°), ou dans un coin du haut entre les deux (à 3 joueurs,
+ * 60° et 300°).
  */
-export function seatPosition(angle: number): SeatPosition {
-  const radians = (angle * Math.PI) / 180;
-  // Arrondi au centième : évite les -0 et les 1e-15 dans le style.
-  const round = (value: number) => Math.round(value * 100) / 100 + 0;
-  return {
-    left: round(50 + SEAT_RADIUS * Math.sin(radians)),
-    top: round(50 - SEAT_RADIUS * Math.cos(radians)),
-  };
+export function seatArea(angle: number): SeatArea {
+  if (angle === 90) {
+    return "right";
+  }
+  if (angle === 270) {
+    return "left";
+  }
+  if (angle > 0 && angle < 90) {
+    return "top-right";
+  }
+  if (angle > 270 && angle < 360) {
+    return "top-left";
+  }
+  return "top";
 }

@@ -102,3 +102,31 @@ export function resolvedViewOf(game: Game, player: string): ResolvedView {
   }
   return view;
 }
+
+/**
+ * Une épreuve jouée jusqu'au bout, toujours sur la section 0 : la section
+ * de départ déborde, les cinq autres restent vides. Juste résolue, seule la
+ * section de départ est révélée (ADR 0021).
+ */
+export function resolvedGame(setup: GameSetup): Game {
+  let game = placementGame(setup);
+  while (game.phase === "placement") {
+    const player =
+      game.setup.turnOrder[
+        game.trial.placements.length % game.setup.turnOrder.length
+      ] ?? "";
+    const seat = game.trial.seats.find((s) => s.player === player);
+    const card = seat?.hand[0];
+    if (card === undefined) {
+      throw new Error("No card");
+    }
+    game = play(game, {
+      type: "placeCard",
+      player,
+      cardId: card.id,
+      sectionIndex: 0,
+      faceUp: false,
+    });
+  }
+  return game;
+}

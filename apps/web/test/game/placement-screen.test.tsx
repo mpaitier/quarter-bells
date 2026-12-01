@@ -173,14 +173,6 @@ describe("PlacementScreen", () => {
         },
       ],
       [
-        "the cancel button",
-        () => {
-          fireEvent.click(
-            screen.getByRole("button", { name: "Annuler la sélection" }),
-          );
-        },
-      ],
-      [
         "the Escape key",
         () => {
           fireEvent.keyDown(firstCard(), { key: "Escape" });
@@ -189,6 +181,10 @@ describe("PlacementScreen", () => {
     ])("cancels the selection with %s", (_, cancel) => {
       renderPlacement(anaView());
       fireEvent.click(firstCard());
+      // Pas de bouton « Annuler » : la carte et Échap suffisent.
+      expect(
+        screen.queryByRole("button", { name: "Annuler la sélection" }),
+      ).not.toBeInTheDocument();
 
       cancel();
 

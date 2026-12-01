@@ -33,11 +33,16 @@ export function PlacedCardIcon({ placed, x, y }: PlacedCardIconProps) {
       aria-label={label}
     >
       <title>{label}</title>
-      <CardArt
-        family={card.family}
-        value={"value" in card ? card.value : undefined}
-        placedFaceDown={!faceUp}
-      />
+      {/* Groupe à part : la carte se retourne à la révélation sans toucher
+          à la translation qui la place (une transformation CSS remplacerait
+          l'attribut). */}
+      <g className="placed-card__art">
+        <CardArt
+          family={card.family}
+          value={"value" in card ? card.value : undefined}
+          placedFaceDown={!faceUp}
+        />
+      </g>
     </g>
   );
 }

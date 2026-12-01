@@ -43,7 +43,7 @@ Tous les messages partagent la même enveloppe.
 | `Rejoin`          | `sessionToken`, `lastSeq`                       | hors salle                                              | —          |
 | `LeaveLobby`      | —                                               | salle                                                   | —          |
 | `ConfirmPresence` | —                                               | vérification de présence                                | —          |
-| `SetReady`        | `ready`                                         | salle ouverte, Discussion, fin de chapitre              | —          |
+| `SetReady`        | `ready`                                         | salle ouverte, Discussion, Résolution, fin de chapitre  | —          |
 | `SelectChapter`   | `chapter`                                       | choix du chapitre                                       | hôte       |
 | `SetTurnOrder`    | `positions` (joueur ou hasard pour chaque rang) | choix de l'ordre                                        | hôte       |
 | `SetStartSection` | `sectionIndex`                                  | Discussion, à partir du chapitre 3                      | hôte       |
@@ -82,7 +82,7 @@ Tous les messages partagent la même enveloppe.
 
 ## Décisions
 
-- **La révélation** est envoyée en un seul message, `TrialResolved`. Le client anime les sections une par une à son rythme. C'est l'option la moins coûteuse : le serveur n'a ni minuteur ni état intermédiaire à gérer, et un joueur qui se reconnecte en pleine animation reçoit simplement le résultat.
+- **La révélation** : le rapport de Résolution est envoyé en un seul message, `TrialResolved`, et le client anime chaque section à partir de lui. La progression, elle, est partagée : la section suivante n'est révélée que quand tous les joueurs sont prêts, et un joueur qui se reconnecte reprend où en est le groupe ([ADR 0021](adr/0021-reveler-la-resolution-au-rythme-du-groupe.md)).
 - **La carte posée face cachée** est envoyée en deux versions. Son auteur reçoit la valeur, ce qui lui permet de la revoir (exigence F-JEU-11), y compris après une reconnexion. Les autres ne reçoivent que la famille.
 - **La partie hors sauvegarde** est portée par `TrialAnnounced` et `StateSnapshot`, sans événement dédié. L'avertissement est affiché par le client : à l'hôte avant d'envoyer `ContinueSession` après une réussite hors sauvegarde, et aux autres joueurs à la réception du `TrialAnnounced` qui suit.
 - **Les refus de pose** décrivent la règle violée de façon structurée. Le client décide seul de la façon de guider le joueur, selon ses paramètres.

@@ -11,6 +11,7 @@ import {
   lose,
   placement,
   play,
+  resolveLosing,
   succeedAt,
 } from "./support/games.js";
 
@@ -53,6 +54,23 @@ describe("host decisions", () => {
       accepted: false,
       rejection: { reason: "wrongPhase" },
     });
+  });
+});
+
+// ADR 0021 : la suite attend la fin de la révélation.
+describe("during the reveal", () => {
+  it.each<HostDecision["type"]>(["retry", "restartChapter"])(
+    "rejects %s before every section is revealed",
+    (type) => {
+      expect(applyGameAction(resolveLosing(), byHost(type))).toEqual({
+        accepted: false,
+        rejection: { reason: "revealInProgress" },
+      });
+    },
+  );
+
+  it("lets the host stop at any time", () => {
+    expect(play(resolveLosing(), byHost("stop")).phase).toBe("ended");
   });
 });
 

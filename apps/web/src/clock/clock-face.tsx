@@ -6,6 +6,7 @@ import {
   CENTER,
   DIAL_RADIUS,
   NEEDLE_LENGTH,
+  SECTION_SPAN,
   VIEWBOX_SIZE,
   cardsAnchor,
   pointAt,
@@ -55,12 +56,28 @@ interface ClockFaceProps {
   readonly forbiddenSections?: ReadonlySet<number>;
   /** Règles mises en avant après un refus (clés de rule-keys.ts). */
   readonly highlightedRules?: ReadonlySet<string>;
+  /** Règles respectées par les sections révélées (clés de rule-keys.ts). */
+  readonly satisfiedRules?: ReadonlySet<string>;
   /**
    * Somme de chaque section, une fois toutes les cartes révélées
    * (F-JEU-12). Absente pendant la Pose : les cartes cachées n'ont pas de
    * valeur publique.
    */
   readonly sectionSums?: ReadonlyMap<number, SectionSum>;
+  /**
+   * Sections parcourues par l'aiguille depuis la section de départ, dans le
+   * sens horaire (révélation, F-JEU-12). Le compte n'est jamais ramené à 6 :
+   * l'aiguille tourne toujours dans le même sens.
+   */
+  readonly needleTurns?: number;
+  /** Section en train d'être révélée : ses cartes se retournent. */
+  readonly revealingSection?: number | undefined;
+  /**
+   * Animations de la révélation (aiguille, cartes, somme). Sans elles,
+   * l'horloge montre directement l'état final : animation passée, ou
+   * mouvements réduits (NF-ACC-02).
+   */
+  readonly animated?: boolean;
 }
 
 /** Somme d'une section à la Résolution. */
@@ -92,17 +109,24 @@ export function ClockFace({
   onSelectSection,
   forbiddenSections = NO_SECTIONS,
   highlightedRules = NO_RULES,
+  satisfiedRules = NO_RULES,
   sectionSums,
+  needleTurns = 0,
+  revealingSection,
+  animated = false,
 }: ClockFaceProps) {
   const intl = useIntl();
   const clockRules = describeClockRules(intl, clock.noMaxSum, clock.clockRules);
   const viewBox = `0 0 ${String(VIEWBOX_SIZE)} ${String(VIEWBOX_SIZE)}`;
   const needleTip = pointAt(0, NEEDLE_LENGTH);
-  const needleRotation = `rotate(${String(sectionCenterAngle(startSection))} ${String(CENTER.x)} ${String(CENTER.y)})`;
+  // Rotation en CSS plutôt qu'en attribut SVG : elle peut alors s'animer.
+  const needleAngle =
+    sectionCenterAngle(startSection) + needleTurns * SECTION_SPAN;
+  const needleStyle = { transform: "rotate(" + String(needleAngle) + "deg)" };
 
   return (
     <svg
-      className="clock-face"
+      className={animated ? "clock-face clock-face--animated" : "clock-face"}
       viewBox={viewBox}
       role="group"
       aria-label={intl.formatMessage({ id: "clock.label" })}
@@ -125,11 +149,7 @@ export function ClockFace({
 
       {/* L'aiguille passe sous les icônes : elle pointe souvent une
           section qui porte des règles, et ne doit pas les masquer. */}
-      <g
-        className="clock-face__needle"
-        transform={needleRotation}
-        aria-hidden="true"
-      >
+      <g className="clock-face__needle" style={needleStyle} aria-hidden="true">
         <line x1={CENTER.x} y1={CENTER.y} x2={needleTip.x} y2={needleTip.y} />
         <circle cx={CENTER.x} cy={CENTER.y} r={PIVOT_RADIUS} />
       </g>
@@ -147,7 +167,11 @@ export function ClockFace({
         return (
           <g
             key={section.index}
-            className="clock-face__section"
+            className={
+              section.index === revealingSection
+                ? "clock-face__section clock-face__section--revealing"
+                : "clock-face__section"
+            }
             role="group"
             aria-label={intl.formatMessage(
               {
@@ -170,6 +194,9 @@ export function ClockFace({
                   x={at.x}
                   y={at.y}
                   highlighted={highlightedRules.has(
+                    sectionRuleKey(section.index, position),
+                  )}
+                  satisfied={satisfiedRules.has(
                     sectionRuleKey(section.index, position),
                   )}
                 />
@@ -232,6 +259,9 @@ export function ClockFace({
                 // Le plafond levé passe avant les règles centrales.
                 clockRuleKey(position - (clock.noMaxSum ? 1 : 0)),
               )}
+              satisfied={satisfiedRules.has(
+                clockRuleKey(position - (clock.noMaxSum ? 1 : 0)),
+              )}
             />
           ))}
         </g>
@@ -288,7 +318,7 @@ function SectionTarget({
 }
 
 /** Taille de la pastille de somme, dans le repère du viewBox. */
-const SUM_WIDTH = 9;
+const SUM_WIDTH = 13;
 const SUM_HEIGHT = 6;
 
 interface SumBadgeProps {
@@ -320,14 +350,27 @@ function SumBadge({ sectionIndex, sum }: SumBadgeProps) {
       aria-label={label}
     >
       <title>{label}</title>
-      <rect
-        x={-SUM_WIDTH / 2}
-        y={-SUM_HEIGHT / 2}
-        width={SUM_WIDTH}
-        height={SUM_HEIGHT}
-        rx={3}
-      />
-      <text dominantBaseline="central">{sum.value}</text>
+      {/* Groupe à part, pour la même raison que les cartes posées : la
+          somme apparaît sans perdre sa place. */}
+      <g className="section-sum__body">
+        <rect
+          x={-SUM_WIDTH / 2}
+          y={-SUM_HEIGHT / 2}
+          width={SUM_WIDTH}
+          height={SUM_HEIGHT}
+          rx={3}
+        />
+        <text dominantBaseline="central">
+          {intl.formatMessage(
+            {
+              id: sum.ascending
+                ? "clock.sum.text.ascending"
+                : "clock.sum.text.descending",
+            },
+            { value: sum.value },
+          )}
+        </text>
+      </g>
     </g>
   );
 }

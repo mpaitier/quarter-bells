@@ -19,6 +19,7 @@ import {
 } from "../src/index.js";
 import { CHAPTER_1_RUN, type RunStep } from "./runs/chapter-01.js";
 import { CHAPTER_1 } from "./support/chapters.js";
+import { revealAll } from "./support/games.js";
 
 const { seed, turnOrder, trials } = CHAPTER_1_RUN;
 const host = turnOrder[0] ?? "";
@@ -128,7 +129,7 @@ describe("a full run of chapter 1", () => {
         },
         label,
       ).toEqual(trial.expected);
-      game = play(game, { type: trial.decision, player: host });
+      game = play(revealAll(resolved), { type: trial.decision, player: host });
     });
 
     // Dernière horloge du dernier chapitre réussie : fin du jeu.

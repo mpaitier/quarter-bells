@@ -51,6 +51,7 @@ function renderClock(
     onSelectSection?: (sectionIndex: number) => void;
     forbiddenSections?: ReadonlySet<number>;
     highlightedRules?: ReadonlySet<string>;
+    satisfiedRules?: ReadonlySet<string>;
   } = {},
 ) {
   return renderWithTranslations(
@@ -88,20 +89,42 @@ describe("ClockFace", () => {
   // L'aiguille est dessinée vers 12 h, puis tournée de l'angle du milieu de
   // la section de départ.
   it.each([
-    [0, "rotate(0 60 60)"],
-    [2, "rotate(120 60 60)"],
-    [5, "rotate(300 60 60)"],
+    [0, "rotate(0deg)"],
+    [2, "rotate(120deg)"],
+    [5, "rotate(300deg)"],
   ])(
     "turns the needle to the middle of section %i",
     (startSection, transform) => {
       const { container } = renderClock(bareClock(), { startSection });
       expect(
-        container
-          .querySelector(".clock-face__needle")
-          ?.getAttribute("transform"),
+        container.querySelector<SVGGElement>(".clock-face__needle")?.style
+          .transform,
       ).toBe(transform);
     },
   );
+
+  // Révélation : l'aiguille avance d'une section à la fois, sans jamais
+  // revenir en arrière, même en passant 12 h.
+  it("moves the needle clockwise, section after section", () => {
+    const { container } = renderWithTranslations(
+      <ClockFace
+        clock={bareClock()}
+        startSection={5}
+        placements={[]}
+        needleTurns={2}
+        revealingSection={1}
+        animated
+      />,
+    );
+    expect(
+      container.querySelector<SVGGElement>(".clock-face__needle")?.style
+        .transform,
+    ).toBe("rotate(420deg)");
+    expect(container.querySelector("svg")).toHaveClass("clock-face--animated");
+    expect(screen.getByRole("group", { name: "Section de 2 h" })).toHaveClass(
+      "clock-face__section--revealing",
+    );
+  });
 
   it("gives each rule an icon named by its description, with a hover text", () => {
     renderClock(chapter1Clock(0));
@@ -322,6 +345,30 @@ describe("ClockFace", () => {
           name: "Pas de plafond de 24 : une section peut valoir plus de 24",
         }),
       ).not.toHaveClass("rule-icon--highlighted");
+    });
+  });
+
+  describe("rules met at the Resolution", () => {
+    it("circles them in green, with a check mark", () => {
+      const clock = clockWithRules(
+        { 1: [{ kind: "maxSum", params: { max: 9 } }] },
+        { clockRules: [{ kind: "maxSum", params: { max: 20 } }] },
+      );
+      const { container } = renderClock(clock, {
+        satisfiedRules: new Set(["section:1:0", "clock:0"]),
+      });
+
+      expect(
+        screen.getByRole("img", {
+          name: "La section vaut au plus 9, respectée",
+        }),
+      ).toHaveClass("rule-icon--satisfied");
+      expect(
+        screen.getByRole("img", {
+          name: "Chaque section vaut au plus 20, respectée",
+        }),
+      ).toHaveClass("rule-icon--satisfied");
+      expect(container.querySelectorAll(".rule-icon__check")).toHaveLength(2);
     });
   });
 

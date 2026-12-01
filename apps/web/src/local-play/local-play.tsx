@@ -11,6 +11,8 @@ import { FormattedMessage, useIntl } from "react-intl";
 import { GameScreen } from "../game/game-screen";
 import { LocalGame, type LocalControls } from "../gateway/local/local-game";
 import { createLocalSetup, localPlayers } from "../gateway/local/local-setup";
+import { GameMenu } from "../menu/game-menu";
+import { SettingsPanel } from "../settings/settings-panel";
 import { TurnOrderPicker } from "../turn-order/turn-order-picker";
 import "./local-play.css";
 
@@ -38,6 +40,7 @@ export function LocalPlay({
   const intl = useIntl();
   const playersId = useId();
   const shownId = useId();
+  const localSectionId = useId();
   const [playerCount, setPlayerCount] = useState<PlayerCount>(3);
   const [seed, setSeed] = useState(() => initialSeed ?? randomSeed());
   // Ordre de passage de la partie, choisi avant de la créer (ADR 0020).
@@ -56,35 +59,6 @@ export function LocalPlay({
       <p className="local-play__badge">
         <FormattedMessage id="local.testMode" />
       </p>
-      <label htmlFor={playersId}>
-        <FormattedMessage id="local.players" />
-      </label>
-      <select
-        id={playersId}
-        value={playerCount}
-        onChange={(event) => {
-          const count = Number(event.target.value);
-          if (isPlayerCount(count)) {
-            setPlayerCount(count);
-            setTurnOrder(undefined);
-          }
-        }}
-      >
-        {PLAYER_COUNTS.map((count) => (
-          <option key={count} value={count}>
-            {intl.formatNumber(count)}
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        onClick={() => {
-          setSeed(randomSeed());
-          setTurnOrder(undefined);
-        }}
-      >
-        <FormattedMessage id="local.newGame" />
-      </button>
       {controls?.canChoosePlayer === true ? (
         <>
           {/* Au J3, chacun clique « Prêt » sur son appareil : ici, on
@@ -107,7 +81,7 @@ export function LocalPlay({
           </select>
         </>
       ) : null}
-      {controls?.inDiscussion === true ? (
+      {controls?.awaitingReady === true ? (
         <button type="button" onClick={controls.everyoneReady}>
           <FormattedMessage id="local.everyoneReady" />
         </button>
@@ -117,6 +91,48 @@ export function LocalPlay({
 
   return (
     <div className="local-play">
+      <GameMenu>
+        <section
+          className="game-menu__section"
+          aria-labelledby={localSectionId}
+        >
+          <h3 id={localSectionId} className="game-menu__section-title">
+            <FormattedMessage id="local.section" />
+          </h3>
+          <div className="game-menu__row">
+            <label htmlFor={playersId}>
+              <FormattedMessage id="local.players" />
+            </label>
+            <select
+              id={playersId}
+              value={playerCount}
+              onChange={(event) => {
+                const count = Number(event.target.value);
+                if (isPlayerCount(count)) {
+                  setPlayerCount(count);
+                  setTurnOrder(undefined);
+                }
+              }}
+            >
+              {PLAYER_COUNTS.map((count) => (
+                <option key={count} value={count}>
+                  {intl.formatNumber(count)}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                setSeed(randomSeed());
+                setTurnOrder(undefined);
+              }}
+            >
+              <FormattedMessage id="local.newGame" />
+            </button>
+          </div>
+        </section>
+        <SettingsPanel />
+      </GameMenu>
       {turnOrder === undefined ? (
         <>
           {toolbar()}
