@@ -58,28 +58,77 @@
   font-weight: 600;
 }
 
-/* La table : l'horloge au centre, les autres joueurs sur un cercle autour
-   (table-seats.ts). Les places sont centrées sur leur point du cercle. */
+/* La table : une grille, l'horloge au centre et une case par place autour
+   (table-seats.ts). Chaque élément a sa case : une main ne peut jamais
+   recouvrir l'horloge ni les cartes posées devant elle, quelle que soit la
+   taille de l'écran. La ligne du haut prend la hauteur des mains ;
+   l'horloge occupe le reste, dans la colonne du milieu. */
 .game-screen__table {
   grid-area: table;
   position: relative;
+  display: grid;
+  grid-template-areas:
+    "top-left top top-right"
+    "left clock right";
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem;
   width: 100%;
   min-height: 0;
 }
 
-.game-screen__table .clock-face {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  height: 56%;
-  transform: translate(-50%, -50%);
+/* L'horloge prend toute la hauteur de sa ligne ; sa colonne a sa largeur,
+   pour que les places de côté s'en approchent. Sélecteur plus précis que
+   la règle commune .game-screen .clock-face, qui ne vaut pas pour la
+   table. */
+.game-screen .game-screen__table .clock-face {
+  grid-area: clock;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  aspect-ratio: 1;
 }
 
-/* Largeur de son contenu : près du bord, une place ne se replie pas. */
+/* Les places de côté se serrent contre l'horloge plutôt que contre le
+   bord de l'écran. */
 .table-seat {
-  position: absolute;
-  width: max-content;
-  transform: translate(-50%, -50%);
+  justify-self: center;
+}
+
+.table-seat--top-left,
+.table-seat--left {
+  justify-self: end;
+}
+
+.table-seat--top-right,
+.table-seat--right {
+  justify-self: start;
+}
+
+.table-seat--top {
+  grid-area: top;
+  align-self: end;
+}
+
+.table-seat--top-left {
+  grid-area: top-left;
+  align-self: end;
+}
+
+.table-seat--top-right {
+  grid-area: top-right;
+  align-self: end;
+}
+
+.table-seat--left {
+  grid-area: left;
+  align-self: center;
+}
+
+.table-seat--right {
+  grid-area: right;
+  align-self: center;
 }
 
 /* À la table, la réserve (partie à 2) se range à côté de la main et non
@@ -236,13 +285,14 @@
 /* Paquet de la distribution (issue #40), sur le côté de la table. Les
    dos sont empilés en léger décalage ; chaque carte part d'ici
    (dealt-item.tsx). */
+/* En bas à gauche, hors de toute case : la grille ne bouge pas quand le
+   paquet disparaît. */
 .deal-deck {
   position: absolute;
-  top: 80%;
-  left: 8%;
+  bottom: 1.5rem;
+  left: 1.5rem;
   width: clamp(2.5rem, 4vw, 4rem);
   aspect-ratio: 7 / 10;
-  transform: translate(-50%, -50%);
 }
 
 .deal-deck__card {

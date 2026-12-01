@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { seatPosition, tableSeats } from "../../src/game/table-seats";
+import { seatArea, tableSeats } from "../../src/game/table-seats";
 
 describe("tableSeats", () => {
   it("puts two players face to face", () => {
@@ -28,11 +28,14 @@ describe("tableSeats", () => {
   });
 });
 
-describe("seatPosition", () => {
-  it("places the seats on a circle around the center of the table", () => {
-    expect(seatPosition(0)).toEqual({ left: 50, top: 10 });
-    expect(seatPosition(90)).toEqual({ left: 90, top: 50 });
-    expect(seatPosition(180)).toEqual({ left: 50, top: 90 });
-    expect(seatPosition(270)).toEqual({ left: 10, top: 50 });
+describe("seatArea", () => {
+  it.each([
+    [0, "top"],
+    [60, "top-right"],
+    [90, "right"],
+    [270, "left"],
+    [300, "top-left"],
+  ] as const)("seats a player at %i° in the %s area", (angle, area) => {
+    expect(seatArea(angle)).toBe(area);
   });
 });

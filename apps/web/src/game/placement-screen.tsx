@@ -26,7 +26,7 @@ import { dealSequence, dealtCounts, type DealSeat } from "./deal-sequence";
 import { PhaseSteps } from "./phase-steps";
 import { forbiddenSections, playableCards } from "./placement-guidance";
 import { describeRejection } from "./rejection-text";
-import { seatPosition, tableSeats } from "./table-seats";
+import { seatArea, tableSeats } from "./table-seats";
 import "./game-screen.css";
 
 const NONE: ReadonlySet<never> = new Set();
@@ -130,13 +130,9 @@ export function PlacementScreen({ view }: PlacementScreenProps) {
     tableSeats(view.turnOrder, viewer).map((seat) => [seat.player, seat.angle]),
   );
   const otherSeats = trial.otherSeats.map((seat) => {
-    const { left, top } = seatPosition(angles.get(seat.player) ?? 0);
+    const area = seatArea(angles.get(seat.player) ?? 0);
     return (
-      <div
-        key={seat.player}
-        className="table-seat"
-        style={{ left: String(left) + "%", top: String(top) + "%" }}
-      >
+      <div key={seat.player} className={"table-seat table-seat--" + area}>
         <OtherHand
           seat={seat}
           active={seat.player === trial.currentPlayer}
