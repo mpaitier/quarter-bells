@@ -77,14 +77,15 @@
   min-height: 0;
 }
 
-/* L'horloge prend toute la hauteur de sa ligne ; sa colonne a sa largeur,
-   pour que les places de côté s'en approchent. Sélecteur plus précis que
-   la règle commune .game-screen .clock-face, qui ne vaut pas pour la
-   table. */
+/* Dans la table, l'horloge a la même taille que sur les autres écrans
+   (--clock-size) ; sa colonne a sa largeur, pour que les places de côté
+   s'en approchent. Sélecteur plus précis que la règle commune
+   .game-screen .clock-face, qui ne vaut pas pour la table. */
 .game-screen .game-screen__table .clock-face {
   grid-area: clock;
+  align-self: center;
   width: auto;
-  height: 100%;
+  height: min(var(--clock-size), 100%);
   max-width: none;
   min-height: 0;
   aspect-ratio: 1;
@@ -203,13 +204,22 @@
   grid-area: clock;
   display: flex;
   justify-content: center;
+  align-items: center;
   width: 100%;
   min-height: 0;
 }
 
+/* Même taille d'horloge sur tous les écrans de la partie (annonce,
+   Discussion, Pose, Résolution) : une part fixe de la hauteur de la
+   fenêtre, et non la place qui reste. Elle ne rétrécit que si l'écran
+   manque vraiment de place. */
+.game-screen {
+  --clock-size: 60dvh;
+}
+
 .game-screen .clock-face {
   width: auto;
-  height: 100%;
+  height: min(var(--clock-size), 100%);
   max-width: 100%;
 }
 
