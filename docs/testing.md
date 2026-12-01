@@ -231,9 +231,34 @@ La couverture est un indicateur, pas un objectif. Un code couvert à 100 % par d
 3. lint ;
 4. vérification des types ;
 5. tests unitaires, de propriétés et d'intégration, avec la couverture ;
-6. tests de bout en bout, à partir du jalon J2.
+6. tests de bout en bout, à partir du jalon J2 ;
+7. déploiement sur Cloudflare Pages, si toutes les étapes précédentes sont passées : prévisualisation pour une PR, production pour `main` ;
+8. mesure du premier affichage sur le site déployé.
 
 Une étape en échec bloque la fusion (exigence NF-QUA-02). Seuls les paquets touchés par la PR, et ceux qui en dépendent, sont testés.
+
+Les tests de bout en bout visent le build de production servi par `vite preview`, avec les mêmes en-têtes HTTP que Cloudflare Pages (`apps/web/pages-headers.ts`). Un script ou un style bloqué par la politique de sécurité écrit une erreur dans la console, et le test de fumée échoue.
+
+Les PR ouvertes depuis un fork et celles de Dependabot n'ont pas accès aux secrets : le déploiement et la mesure ne tournent pas pour elles.
+
+## Performance du premier affichage
+
+NF-PERF-02 demande un premier affichage en moins de 3 secondes sur une connexion 4G. Après chaque déploiement, Lighthouse CI mesure le site réellement servi par Cloudflare, avec le profil mobile de Lighthouse : réseau 4G lent (150 ms d'aller-retour, 1,6 Mbit/s) et processeur 4 fois plus lent, simulés. Trois passages, la valeur médiane compte. La configuration est dans `apps/web/lighthouserc.json`, et le rapport complet est publié dans les artefacts du job.
+
+| Métrique                                             | Seuil | Effet si dépassé        |
+| ---------------------------------------------------- | ----- | ----------------------- |
+| First Contentful Paint, premier élément affiché      | 3 s   | le job échoue           |
+| Largest Contentful Paint, plus grand élément affiché | 3 s   | avertissement seulement |
+
+Le premier affichage de l'exigence correspond au First Contentful Paint. Le Largest Contentful Paint est suivi en plus : c'est le moment où l'écran du jeu est vraiment là, et il est le premier à se dégrader quand le bundle grossit.
+
+Mesure de référence, prise le 2026-12-01 sur le build servi en local par `vite preview` (Lighthouse 13.6, mêmes réglages) : First Contentful Paint 0,8 s, Largest Contentful Paint 2,4 s, score de performance 96. La première mesure sur Cloudflare remplacera ces valeurs.
+
+Pour mesurer à la main, depuis un poste avec Chrome :
+
+```powershell
+pnpm dlx @lhci/cli@0.16.1 autorun --config=apps/web/lighthouserc.json --collect.url=https://quarter-bells.pages.dev
+```
 
 ## Exécution des tests
 

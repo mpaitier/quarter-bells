@@ -113,3 +113,123 @@ jobs:
           path: apps/web/playwright-report/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Publication du client web sur Cloudflare Pages, une fois les vérifications
+  # et les tests de bout en bout passés (ADR 0004, issue #45). Un push sur main
+  # met à jour la production ; une PR obtient sa prévisualisation, dont le lien
+  # apparaît dans la PR (bouton « View deployment »), grâce à l'environnement.
+  deploy:
+    name: Déploiement
+    needs: [verify, e2e]
+    # GitHub ne transmet pas les secrets aux PR ouvertes depuis un fork ni à
+    # celles de Dependabot : elles n'ont pas de prévisualisation.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+      url: ${{ steps.deploy.outputs.site-url }}
+    # Deux déploiements de production ne se chevauchent jamais : le second
+    # attend la fin du premier, pour que le dernier commit de main gagne.
+    concurrency:
+      group: deploy-${{ github.event.pull_request.number || 'production' }}
+      cancel-in-progress: false
+    env:
+      PAGES_PROJECT: quarter-bells
+      PRODUCTION_URL: https://quarter-bells.pages.dev
+      # Versions fixées à la main : Dependabot ne suit que les actions. Les
+      # outils passent par npx plutôt que par les dépendances du monorepo, pour
+      # ne pas faire télécharger workerd (le moteur de Cloudflare, plus de
+      # 100 Mo) à chaque installation, en local comme dans les autres jobs.
+      WRANGLER_VERSION: 4.170.0
+      LHCI_VERSION: 0.16.1
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      # Le build écrit aussi dist/_headers (apps/web/pages-headers.ts).
+      - name: Construire le client web
+        run: pnpm --filter @quarter-bells/web build
+
+      # Le nom de la branche passe par une variable d'environnement, jamais
+      # par ${{ }} dans le script : il est choisi par l'auteur de la PR et
+      # pourrait contenir des commandes shell.
+      # Wrangler écrit le résultat du déploiement en JSON, une entrée par
+      # ligne, dans WRANGLER_OUTPUT_FILE_PATH.
+      - name: Publier sur Cloudflare Pages
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
+          WRANGLER_SEND_METRICS: "false"
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          npx --yes "wrangler@${WRANGLER_VERSION}" pages deploy apps/web/dist \
+            --project-name="${PAGES_PROJECT}" \
+            --branch="${BRANCH}" \
+            --commit-hash="${COMMIT}"
+
+          deployment=$(jq -c 'select(.type == "pages-deploy-detailed")' "${WRANGLER_OUTPUT_FILE_PATH}")
+          deployment_url=$(jq -r '.url // empty' <<< "${deployment}")
+          alias_url=$(jq -r '.alias // empty' <<< "${deployment}")
+          if [ -z "${deployment_url}" ]; then
+            echo "::error::Wrangler n'a pas donné l'adresse du déploiement."
+            exit 1
+          fi
+
+          # Adresse affichée dans la PR : celle de la production sur main,
+          # sinon l'alias de la branche, qui reste le même à chaque push.
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            site_url="${PRODUCTION_URL}"
+          else
+            site_url="${alias_url:-${deployment_url}}"
+          fi
+
+          echo "deployment-url=${deployment_url}" >> "${GITHUB_OUTPUT}"
+          echo "site-url=${site_url}" >> "${GITHUB_OUTPUT}"
+          {
+            echo "### Client web publié"
+            echo
+            echo "- Site : ${site_url}"
+            echo "- Ce déploiement : ${deployment_url}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      # NF-PERF-02, sur le site réellement servi par Cloudflare : profil mobile
+      # de Lighthouse, réseau 4G et processeur ralentis par simulation. La
+      # mesure vise l'adresse propre à ce déploiement, disponible dès la fin
+      # de la publication, contrairement à l'alias de branche. Seuils et
+      # nombre de passages dans apps/web/lighthouserc.json.
+      - name: Mesurer le premier affichage
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: >-
+          npx --yes "@lhci/cli@${LHCI_VERSION}" autorun
+          --config=apps/web/lighthouserc.json
+          --collect.url="${DEPLOYMENT_URL}"
+
+      - name: Publier le rapport Lighthouse
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          retention-days: 7
+          if-no-files-found: ignore
