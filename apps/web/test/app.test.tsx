@@ -24,6 +24,16 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
+  // Issue #44 : « ?players=2 » ouvre une partie à 2 joueurs.
+  it("starts the local game with the players given in the address", () => {
+    window.history.replaceState(null, "", "/?seed=7&players=2");
+    renderWithTranslations(<App />);
+    window.history.replaceState(null, "", "/");
+    expect(
+      screen.getByRole("group", { name: "Qui joue en 1er ?" }),
+    ).toHaveTextContent("anaben");
+  });
+
   it("shows the workbench at #atelier", () => {
     window.location.hash = WORKBENCH_HASH;
     renderWithTranslations(<App />);

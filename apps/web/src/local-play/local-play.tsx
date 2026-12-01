@@ -18,7 +18,9 @@ import "./local-play.css";
 
 interface LocalPlayProps {
   /** Graine de la première partie. Par défaut, tirée au hasard. */
-  readonly initialSeed?: number;
+  readonly initialSeed?: number | undefined;
+  /** Nombre de joueurs de la première partie. Par défaut, 3. */
+  readonly initialPlayerCount?: PlayerCount | undefined;
   /** Tirage au hasard de l'ordre de passage. Par défaut, Math.random. */
   readonly random?: () => number;
 }
@@ -35,13 +37,15 @@ function randomSeed(): number {
  */
 export function LocalPlay({
   initialSeed,
+  initialPlayerCount = 3,
   random = Math.random,
 }: LocalPlayProps) {
   const intl = useIntl();
   const playersId = useId();
   const shownId = useId();
   const localSectionId = useId();
-  const [playerCount, setPlayerCount] = useState<PlayerCount>(3);
+  const [playerCount, setPlayerCount] =
+    useState<PlayerCount>(initialPlayerCount);
   const [seed, setSeed] = useState(() => initialSeed ?? randomSeed());
   // Ordre de passage de la partie, choisi avant de la créer (ADR 0020).
   const [turnOrder, setTurnOrder] = useState<readonly PlayerId[]>();
