@@ -94,18 +94,18 @@ ESLint refuse le texte écrit en dur dans les composants de `src/` : texte entre
 
 Depuis la racine du dépôt :
 
-| Commande                                       | Rôle                                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `pnpm --filter web dev`                        | serveur de développement, rechargement à chaud                                        |
-| `pnpm --filter web build`                      | site statique dans `apps/web/dist/`                                                   |
-| `pnpm --filter web preview`                    | sert le contenu de `dist/` pour vérifier le build en local                            |
-| `pnpm --filter web typecheck`                  | vérification des types                                                                |
-| `pnpm test:watch --project @quarter-bells/web` | tests de composants de `test/`, en mode surveillance                                  |
-| `pnpm test:e2e`                                | test de fumée Playwright sur le build de production, dans Chromium, Firefox et WebKit |
+| Commande                                       | Rôle                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm --filter web dev`                        | serveur de développement, rechargement à chaud                                |
+| `pnpm --filter web build`                      | site statique dans `apps/web/dist/`                                           |
+| `pnpm --filter web preview`                    | sert le contenu de `dist/` pour vérifier le build en local                    |
+| `pnpm --filter web typecheck`                  | vérification des types                                                        |
+| `pnpm test:watch --project @quarter-bells/web` | tests de composants de `test/`, en mode surveillance                          |
+| `pnpm test:e2e`                                | tests Playwright sur le build de production, dans Chromium, Firefox et WebKit |
 
 ## Tests de bout en bout
 
-Les tests Playwright sont dans `e2e/`, avec leur configuration. Ils visent le build de production, servi sur le port 4173 : la commande construit le site avant de lancer les navigateurs.
+Les tests Playwright sont dans `e2e/`, avec leur configuration. Ils visent le build de production, servi sur le port 4173 : la commande construit le site avant de lancer les navigateurs. Ils jouent le mode local : une épreuve réussie, une épreuve ratée, une pose refusée puis guidée. Les actions d'une partie sont dans `e2e/support/local-game.ts`, et tout se sélectionne par rôle et par nom accessible, jamais par classe CSS.
 
 Avant le premier lancement, installer les navigateurs une fois par machine, puis à chaque mise à jour de `@playwright/test` :
 
