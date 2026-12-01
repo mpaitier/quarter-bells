@@ -43,7 +43,6 @@
   "game.turn.yours": "À vous de poser, {player}",
   "game.turn.other": "Au tour de {player}",
   "game.faceUp": "Poser face visible (1 bougie)",
-  "game.cancelSelection": "Annuler la sélection",
   "game.hint.chooseCard": "Choisissez une carte de votre main.",
   "game.hint.chooseSection": "Choisissez une section pour {card}, ou appuyez sur Échap pour annuler.",
   "game.phase.announcing": "Chapitre {chapter}, horloge {position} sur {count}",
@@ -132,5 +131,12 @@
   "reveal.next": "Section suivante quand tout le monde est prêt.",
   "reveal.skip": "Passer l'animation",
   "clock.rule.satisfied": "{rule}, respectée",
-  "clock.rule.check": "✓"
+  "clock.rule.check": "✓",
+  "menu.open": "Menu",
+  "menu.burger": "☰",
+  "menu.title": "Menu",
+  "menu.close": "Fermer le menu",
+  "menu.closeSymbol": "✕",
+  "local.section": "Partie locale",
+  "game.cancelSelection": "Annuler la sélection"
 }

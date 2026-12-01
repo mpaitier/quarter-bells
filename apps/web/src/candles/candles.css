@@ -1,11 +1,11 @@
 /* Bougies du groupe (F-JEU-09, F-JEU-14). Dessins provisoires : les PNG de
    l'issue #56 prendront la place des tracés. */
 
-/* En haut à gauche de l'écran de jeu, en face du bouton des paramètres. */
+/* En haut à droite de l'écran de jeu, en face du bouton du menu. */
 .candle-track {
   position: absolute;
   top: 0.5rem;
-  left: 1rem;
+  right: 1rem;
   z-index: 2;
 }
 

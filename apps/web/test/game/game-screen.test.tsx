@@ -34,11 +34,6 @@ describe("GameScreen", () => {
     );
   });
 
-  it("offers the settings in every phase", () => {
-    renderScreen(viewOf(createGame(SETUP), "ana", "announcing"));
-    expect(screen.getByText("Paramètres")).toBeInTheDocument();
-  });
-
   it("shows the placement during the Placement", () => {
     renderScreen(viewOf(placementGame(SETUP), "ana", "placement"));
     expect(screen.getByText("À vous de poser, ana")).toBeInTheDocument();

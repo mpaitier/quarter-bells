@@ -17,14 +17,11 @@ function renderPanel() {
 }
 
 describe("SettingsPanel", () => {
-  it("is closed until the player opens it", () => {
+  it("is a section of the menu, named after its title", () => {
     renderPanel();
-    const panel = screen.getByText("Paramètres").closest("details");
-    expect(panel).not.toHaveAttribute("open");
-
-    fireEvent.click(screen.getByText("Paramètres"));
-
-    expect(panel).toHaveAttribute("open");
+    expect(screen.getByRole("region", { name: "Paramètres" })).toHaveClass(
+      "game-menu__section",
+    );
   });
 
   it("turns the guidance off and on", () => {
@@ -43,7 +40,6 @@ describe("SettingsPanel", () => {
 
   it("lists the keyboard commands of the placement", () => {
     renderPanel();
-    fireEvent.click(screen.getByText("Paramètres"));
     const title = screen.getByRole("heading", {
       name: "Commandes au clavier",
     });

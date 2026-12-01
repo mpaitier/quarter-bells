@@ -2,14 +2,14 @@ import type { PlayerView } from "@quarter-bells/protocol";
 import { FormattedMessage } from "react-intl";
 
 import { usePlayerView } from "../gateway/use-game-gateway";
-import { SettingsPanel } from "../settings/settings-panel";
 import { PhaseScreen } from "./phase-screen";
 import { PlacementScreen } from "./placement-screen";
 import { ResolutionScreen } from "./resolution-screen";
 
 /**
  * Écran de jeu : il ne connaît que la vue de son joueur et la passerelle
- * (ADR 0017). Le même écran servira au J3, branché sur le serveur.
+ * (ADR 0017). Le même écran servira au J3, branché sur le serveur. Le menu
+ * (paramètres…) appartient à la page qui l'accueille : GameMenu.
  */
 export function GameScreen() {
   const view = usePlayerView();
@@ -20,12 +20,7 @@ export function GameScreen() {
       </p>
     );
   }
-  return (
-    <>
-      <SettingsPanel />
-      <PhaseView view={view} />
-    </>
-  );
+  return <PhaseView view={view} />;
 }
 
 interface PhaseViewProps {

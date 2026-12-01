@@ -18,21 +18,24 @@ const KEYBOARD_COMMANDS = [
 ] as const;
 
 /**
- * Paramètres du joueur : le guidage des poses, et l'aide des commandes au
- * clavier. Un <details> natif : il s'ouvre et se ferme au clavier comme à la
- * souris, sans script, et les lecteurs d'écran l'annoncent comme dépliable.
+ * Paramètres du joueur, section du menu de l'écran de jeu : le guidage des
+ * poses, et l'aide des commandes au clavier.
  */
 export function SettingsPanel() {
   const intl = useIntl();
   const [{ guidance }, updateSettings] = useSettings();
+  const titleId = useId();
   const guidanceId = useId();
   const keyboardTitleId = useId();
 
   return (
-    <details className="settings-panel">
-      <summary>
+    <section
+      className="game-menu__section settings-panel"
+      aria-labelledby={titleId}
+    >
+      <h3 id={titleId} className="game-menu__section-title">
         <FormattedMessage id="settings.title" />
-      </summary>
+      </h3>
       <div className="settings-panel__content">
         <label htmlFor={guidanceId}>
           <input
@@ -49,9 +52,9 @@ export function SettingsPanel() {
           <FormattedMessage id="settings.guidance.help" />
         </p>
 
-        <h2 id={keyboardTitleId} className="settings-panel__title">
+        <h4 id={keyboardTitleId} className="settings-panel__title">
           <FormattedMessage id="settings.keyboard.title" />
-        </h2>
+        </h4>
         <dl className="settings-panel__keys" aria-labelledby={keyboardTitleId}>
           {KEYBOARD_COMMANDS.map(({ keys, action }) => (
             <div key={action}>
@@ -70,6 +73,6 @@ export function SettingsPanel() {
           ))}
         </dl>
       </div>
-    </details>
+    </section>
   );
 }

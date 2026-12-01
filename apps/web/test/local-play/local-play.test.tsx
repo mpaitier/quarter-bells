@@ -62,7 +62,42 @@ function placeFirstCard(): void {
   fireEvent.click(target);
 }
 
+/** Ouvre le menu si besoin, et renvoie le choix du nombre de joueurs. */
+function playersSelect(): HTMLElement {
+  openMenu();
+  return screen.getByRole("combobox", { name: "Joueurs" });
+}
+
+/** Ouvre le menu si besoin, et renvoie le bouton « Nouvelle partie ». */
+function newGameButton(): HTMLElement {
+  openMenu();
+  return screen.getByRole("button", { name: "Nouvelle partie" });
+}
+
+function openMenu(): void {
+  const burger = screen.getByRole("button", { name: "Menu" });
+  if (burger.getAttribute("aria-expanded") !== "true") {
+    fireEvent.click(burger);
+  }
+}
+
 describe("LocalPlay", () => {
+  it("puts the local game settings in the menu", () => {
+    renderWithTranslations(<LocalPlay initialSeed={7} />);
+    expect(
+      screen.queryByRole("combobox", { name: "Joueurs" }),
+    ).not.toBeInTheDocument();
+
+    openMenu();
+
+    expect(
+      screen.getByRole("region", { name: "Partie locale" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Paramètres" }),
+    ).toBeInTheDocument();
+  });
+
   it("says that the local mode is a test mode", () => {
     renderWithTranslations(<LocalPlay initialSeed={7} />);
     expect(
@@ -119,7 +154,7 @@ describe("LocalPlay", () => {
   // À 2 joueurs, la réserve rejoint la main quand chacun a posé 2 cartes.
   it("puts the reserve into the hand at the right time with 2 players", async () => {
     renderWithTranslations(<LocalPlay initialSeed={7} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Joueurs" }), {
+    fireEvent.change(playersSelect(), {
       target: { value: "2" },
     });
     await startPlacement();
@@ -149,7 +184,7 @@ describe("LocalPlay", () => {
 
   it("starts a new game with another number of players", async () => {
     renderWithTranslations(<LocalPlay initialSeed={7} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Joueurs" }), {
+    fireEvent.change(playersSelect(), {
       target: { value: "4" },
     });
     await startPlacement();
@@ -158,7 +193,7 @@ describe("LocalPlay", () => {
       screen.getByRole("region", { name: "Main de dan" }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Nouvelle partie" }));
+    fireEvent.click(newGameButton());
 
     // Nouvelle partie : l'ordre de passage se choisit à nouveau.
     expect(
@@ -214,7 +249,7 @@ describe("LocalPlay", () => {
   // la révélation.
   it("reveals the next section once everyone is ready", async () => {
     renderWithTranslations(<LocalPlay initialSeed={7} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Joueurs" }), {
+    fireEvent.change(playersSelect(), {
       target: { value: "2" },
     });
     await startPlacement();
@@ -240,7 +275,7 @@ describe("LocalPlay", () => {
 
   it("ignores a player count it does not know", () => {
     renderWithTranslations(<LocalPlay initialSeed={7} />);
-    const select = screen.getByRole("combobox", { name: "Joueurs" });
+    const select = playersSelect();
     fireEvent.change(select, { target: { value: "9" } });
     expect(select).toHaveDisplayValue("3");
   });

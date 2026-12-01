@@ -1,25 +1,4 @@
-/* Paramètres : bouton en haut à droite de l'écran de jeu, panneau qui
-   s'ouvre par-dessus sans déplacer la table. */
-.settings-panel {
-  position: absolute;
-  top: 0.5rem;
-  right: 1rem;
-  z-index: 2;
-  max-width: 22rem;
-}
-
-.settings-panel > summary {
-  cursor: pointer;
-  text-align: right;
-}
-
-.settings-panel__content {
-  margin-top: 0.5rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-laiton);
-  border-radius: 8px;
-  background: var(--color-bleu-nuit);
-}
+/* Paramètres : une section du menu de l'écran de jeu (menu/game-menu.tsx). */
 
 .settings-panel__help {
   margin: 0.25rem 0 0;
