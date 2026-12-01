@@ -2,7 +2,7 @@
 
 ## Branches
 
-`main` contient toujours une version stable. On n'y pousse jamais directement : tout passe par une pull request.
+`main` est la seule branche longue, et c'est la production : chaque fusion y est publiée sur https://quarter-bells.pages.dev ([ADR 0022](docs/adr/0022-modele-de-branches.md)). On n'y pousse jamais directement : tout passe par une pull request, qui doit avoir passé la CI.
 
 Chaque travail se fait sur une branche courte, créée depuis `main` et nommée selon le type de changement :
 
@@ -53,6 +53,7 @@ Un changement incompatible avec les versions précédentes se signale par un `!`
 - Le titre de la PR suit le même format qu'un commit.
 - La PR est fusionnée en « squash and merge » : son titre devient le commit unique sur `main`.
 - Le modèle de PR liste les vérifications à faire avant la fusion.
+- La CI publie une prévisualisation de chaque PR. Son lien est dans la PR, sur le bouton « View deployment ». C'est là qu'on vérifie le rendu avant de fusionner.
 
 ## Décisions d'architecture
 

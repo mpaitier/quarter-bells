@@ -32,4 +32,16 @@ test.describe("home page", () => {
 
     expect(errors).toEqual([]);
   });
+
+  // vite preview sert les en-têtes de la production (pages-headers.ts). Un
+  // script ou un style bloqué par la politique de sécurité écrit une erreur
+  // dans la console, que le test ci-dessus attrape. Celui-ci vérifie que la
+  // politique est bien servie : sans elle, le test ci-dessus ne prouverait rien.
+  test("is served with the production security policy", async ({ page }) => {
+    const response = await page.goto("/");
+
+    expect(response?.headers()["content-security-policy"]).toContain(
+      "script-src 'self'",
+    );
+  });
 });

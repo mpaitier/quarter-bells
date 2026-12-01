@@ -74,6 +74,19 @@ Le composant racine choisit l'adaptateur et le passe à `GameGatewayProvider`. E
 
 Une commande ne reçoit jamais de réponse pendant `send`, même en local. ESLint refuse `@quarter-bells/game` hors de `src/gateway/local/` et les types de l'état complet d'une épreuve (`Trial`, `Seat`...) dans tout le client.
 
+## Déploiement
+
+Le site est publié sur Cloudflare Pages par la CI ([ADR 0004](../../docs/adr/0004-hebergement.md)). Production : https://quarter-bells.pages.dev, mise à jour à chaque fusion dans `main`. Chaque PR a sa prévisualisation, dont le lien apparaît dans la PR.
+
+Le build écrit `dist/_headers`, que Pages lit pour fixer les en-têtes HTTP. Les règles sont dans `pages-headers.ts` :
+
+- une politique de sécurité du contenu stricte : scripts, styles, images et polices ne viennent que du site, rien en ligne, pas d'affichage dans un cadre d'un autre site ;
+- un cache d'un an pour `assets/`, dont les noms contiennent une empreinte du contenu. `index.html` et les icônes gardent le réglage par défaut de Pages, revalidé à chaque visite, pour qu'une nouvelle version arrive dès la visite suivante.
+
+`vite preview` sert les mêmes en-têtes : les tests de bout en bout tournent donc sous la politique de la production. Une ressource externe (police, image, script d'analyse) doit être ajoutée à la politique, sinon le navigateur la bloque et le test de fumée échoue. Le serveur de développement n'applique pas la politique, parce qu'il injecte ses propres scripts en ligne.
+
+Aucune commande de déploiement n'est à lancer à la main. En cas d'urgence, le tableau de bord de Cloudflare Pages permet de remettre en ligne un déploiement précédent.
+
 ## Stack
 
 React, TypeScript en mode `strict`, rendu de l'horloge en SVG et build par Vite ([ADR 0012](../../docs/adr/0012-framework-web-et-rendu-de-l-horloge.md)).

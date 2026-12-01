@@ -38,7 +38,7 @@ Point d'entrée de la documentation. À ouvrir en premier en revenant sur le pro
 | [0001](adr/0001-enregistrer-les-decisions-d-architecture.md)   | Enregistrer les décisions d'architecture   | Accepté                    |
 | [0002](adr/0002-organiser-le-code-en-monorepo.md)              | Organiser le code en monorepo              | Accepté, complété par 0015 |
 | [0003](adr/0003-choix-de-la-stack.md)                          | Choix de la stack                          | Accepté                    |
-| [0004](adr/0004-hebergement.md)                                | Hébergement                                | Proposé                    |
+| [0004](adr/0004-hebergement.md)                                | Hébergement                                | Accepté pour le client web |
 | [0005](adr/0005-outillage-typescript.md)                       | Outillage TypeScript                       | Accepté                    |
 | 0006                                                           | Authentification (e-mail et Google)        | à rédiger avant le J3      |
 | 0007                                                           | Vocal et vidéo en WebRTC                   | à rédiger avant le J5      |
@@ -56,6 +56,7 @@ Point d'entrée de la documentation. À ouvrir en premier en revenant sur le pro
 | [0019](adr/0019-sans-guidage-le-joueur-est-libre.md)           | Sans guidage, le joueur est libre          | Accepté                    |
 | [0020](adr/0020-fixer-l-ordre-de-passage-avant-la-partie.md)   | Fixer l'ordre de passage avant la partie   | Accepté                    |
 | [0021](adr/0021-reveler-la-resolution-au-rythme-du-groupe.md)  | Révéler la Résolution au rythme du groupe  | Accepté                    |
+| [0022](adr/0022-modele-de-branches.md)                         | Modèle de branches                         | Accepté                    |
 
 Nouveau ADR : partir de [template.md](adr/template.md).
 

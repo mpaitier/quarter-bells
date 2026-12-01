@@ -1,7 +1,7 @@
 # 0004 - Hébergement
 
-- Statut : Proposé
-- Date : 2026-10-15
+- Statut : Accepté pour le client web, proposé pour le serveur
+- Date : 2026-10-15, mise à jour le 2026-12-01
 
 ## Contexte
 
@@ -55,6 +55,18 @@ Proposition :
 - bascule vers Oracle (option B) si la mise en veille devient gênante pendant les parties de test.
 
 À confirmer au moment du premier déploiement (jalon J2 pour le client, J3 pour le serveur), en vérifiant les conditions des offres à cette date.
+
+## Mise en œuvre du client web
+
+Décembre 2026, jalon J2 (issue #45). L'offre gratuite de Cloudflare Pages convient toujours : sites statiques gratuits, CDN et HTTPS fournis.
+
+- Le projet Pages `quarter-bells` est en « Direct Upload », sans intégration Git : c'est la CI qui construit le site et l'envoie avec Wrangler, après les vérifications et les tests de bout en bout. Un projet relié à Git ferait ses propres builds à chaque push, sans attendre les tests.
+- Production : `main`, à l'adresse https://quarter-bells.pages.dev. Chaque PR a sa prévisualisation, à l'adresse de sa branche ([ADR 0022](0022-modele-de-branches.md)).
+- Le token d'API n'a qu'une permission (Cloudflare Pages, en écriture, sur ce seul compte) et expire au bout d'un an. Il est rangé dans les secrets du dépôt avec l'identifiant du compte (NF-SEC-05). À son expiration, le déploiement échoue : il faut en créer un nouveau et mettre à jour le secret `CLOUDFLARE_API_TOKEN`.
+- Le build génère le fichier `_headers` lu par Pages (`apps/web/pages-headers.ts`) : politique de sécurité du contenu et cache d'un an pour les fichiers de `assets/`, dont le nom change à chaque modification.
+- NF-PERF-02 est mesurée à chaque déploiement par Lighthouse, sur le site réellement servi (voir `docs/testing.md`).
+
+Le serveur reste à décider au J3.
 
 ## Conséquences
 

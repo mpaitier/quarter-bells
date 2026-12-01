@@ -48,3 +48,6 @@ blob-report/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+
+# Rapports de Lighthouse CI (job Déploiement)
+.lighthouseci/
