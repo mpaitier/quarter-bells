@@ -27,9 +27,13 @@ export default defineConfig({
 
   use: {
     baseURL: `http://localhost:${String(PORT)}`,
-    // Trace complète (DOM, réseau, console) enregistrée lors d'une nouvelle
-    // tentative : de quoi rejouer l'échec pas à pas sans le reproduire.
-    trace: "on-first-retry",
+    // Trace complète (DOM, réseau, console) gardée pour chaque test qui
+    // échoue, dès la première tentative : de quoi rejouer l'échec pas à pas
+    // sans le reproduire. Le rapport HTML la contient.
+    trace: "retain-on-failure",
+    // Les animations (distribution, révélation) sont couvertes par Vitest :
+    // ici, elles ne feraient qu'allonger les tests et les rendre fragiles.
+    reducedMotion: "reduce",
   },
 
   // Les deux dernières versions de Chrome, Firefox, Safari et Edge (NF-CMP-01).
