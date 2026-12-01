@@ -144,5 +144,9 @@
   "confirm.suspend": "Mettre la partie en suspens ?",
   "confirm.restartChapter": "Recommencer le chapitre {chapter} depuis la première horloge ?",
   "confirm.stop": "Arrêter la partie ?",
-  "chapter.congrats": "Bravo, les quatre horloges du chapitre {chapter} sont réussies ! Déclarez-vous prêts pour le chapitre {next}."
+  "chapter.congrats": "Bravo, les quatre horloges du chapitre {chapter} sont réussies ! Déclarez-vous prêts pour le chapitre {next}.",
+  "local.end.completed.title": "Chapitre 1 réussi",
+  "local.end.completed.text": "Le mode local s'arrête à la fin du chapitre 1. Bravo à toute la table !",
+  "local.end.ended.title": "Partie arrêtée",
+  "local.end.ended.text": "Le mode local ne garde pas les parties : une nouvelle partie repart du début."
 }

@@ -26,3 +26,27 @@
   color: var(--color-ambre);
   font-weight: 700;
 }
+
+/* Fin du mode local (issue #42), au milieu de l'écran. */
+.local-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.local-end h2,
+.local-end p {
+  margin: 0;
+}
+
+.local-end__illustration--completed {
+  background: var(--color-vert);
+}
+
+.local-end__illustration--ended {
+  background: var(--color-ardoise);
+}
